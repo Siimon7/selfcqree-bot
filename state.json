@@ -1,13 +1,6 @@
 {
   "next": 17,
-  "pending": {
-    "index": null,
-    "story": 5,
-    "image": "images/2026-11-28_2356_story.jpg",
-    "kind": "story",
-    "caption": "rate your week from 1 to 10",
-    "text": "rate your week from 1 to 10"
-  },
+  "pending": null,
   "history": [
     {
       "index": 0,
@@ -149,6 +142,12 @@
       "kind": "post",
       "buffer_id": "6b0b4ac81a50ad40506cf7fa",
       "date": "2026-11-28T21:42+00:00"
+    },
+    {
+      "index": null,
+      "kind": "story",
+      "buffer_id": "6b0b6a2a64285fb337487ab3",
+      "date": "2026-11-28T23:56+00:00"
     }
   ],
   "carousel_next": 2,
