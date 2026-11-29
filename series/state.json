@@ -1,5 +1,5 @@
 {
-  "next": 6,
+  "next": 7,
   "history": [
     {
       "index": 0,
@@ -54,6 +54,15 @@
         "youtube": "6b0b6597c2c05b6cf4af2e24"
       },
       "date": "2026-11-28T23:36+00:00"
+    },
+    {
+      "index": 6,
+      "title": "UNRANKED Ep. 7 – Teo",
+      "buffer": {
+        "instagram": "6b0cbc3accd88670284033c0",
+        "youtube": "6b0cbc3a7409e3e862c33e45"
+      },
+      "date": "2026-11-29T23:58+00:00"
     }
   ]
 }
