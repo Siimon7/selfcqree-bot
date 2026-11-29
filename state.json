@@ -1,6 +1,22 @@
 {
   "next": 18,
-  "pending": null,
+  "pending": {
+    "index": null,
+    "carousel": 2,
+    "image": "images/2026-11-29_2141_c_0.jpg",
+    "images": [
+      "images/2026-11-29_2141_c_0.jpg",
+      "images/2026-11-29_2141_c_1.jpg",
+      "images/2026-11-29_2141_c_2.jpg",
+      "images/2026-11-29_2141_c_3.jpg",
+      "images/2026-11-29_2141_c_4.jpg",
+      "images/2026-11-29_2141_c_5.jpg",
+      "images/2026-11-29_2141_c_9.jpg"
+    ],
+    "kind": "carousel",
+    "caption": "self care doesn't have to be a spa day. save this for later ♡\n.\n.\n#relatabletweets #feelings #quotes #mood #relatablememes #mentalhealth #selfcare #tweets #relatablequotes #overthinking",
+    "text": "small things that are actually self care"
+  },
   "history": [
     {
       "index": 0,
@@ -156,6 +172,6 @@
       "date": "2026-11-29T03:38+00:00"
     }
   ],
-  "carousel_next": 2,
+  "carousel_next": 3,
   "story_next": 6
 }
