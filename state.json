@@ -1,13 +1,6 @@
 {
   "next": 18,
-  "pending": {
-    "index": null,
-    "story": 6,
-    "image": "images/2026-11-30_0042_story.jpg",
-    "kind": "story",
-    "caption": "what's something small that made you smile today?",
-    "text": "what's something small that made you smile today?"
-  },
+  "pending": null,
   "history": [
     {
       "index": 0,
@@ -167,6 +160,12 @@
       "kind": "carousel",
       "buffer_id": "6b0c9c0dccd8867028317b74",
       "date": "2026-11-29T21:41+00:00"
+    },
+    {
+      "index": null,
+      "kind": "story",
+      "buffer_id": "6b0cc67f3e3c740122ffb0c1",
+      "date": "2026-11-30T00:42+00:00"
     }
   ],
   "carousel_next": 3,
