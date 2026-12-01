@@ -1,5 +1,5 @@
 {
-  "next": 7,
+  "next": 8,
   "history": [
     {
       "index": 0,
@@ -63,6 +63,15 @@
         "youtube": "6b0cbc3a7409e3e862c33e45"
       },
       "date": "2026-11-29T23:58+00:00"
+    },
+    {
+      "index": 7,
+      "title": "UNRANKED Ep. 8 – The Vault",
+      "buffer": {
+        "instagram": "6b0e85957628ef4d32809b1c",
+        "youtube": "6b0e85965d3b24462332cf2b"
+      },
+      "date": "2026-12-01T08:30+00:00"
     }
   ]
 }
