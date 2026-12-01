@@ -1,13 +1,6 @@
 {
   "next": 20,
-  "pending": {
-    "index": null,
-    "story": 7,
-    "image": "images/2026-12-01_0843_story.jpg",
-    "kind": "story",
-    "caption": "cancelled plans: relief or disappointment?",
-    "text": "cancelled plans: relief or disappointment?"
-  },
+  "pending": null,
   "history": [
     {
       "index": 0,
@@ -185,6 +178,12 @@
       "kind": "post",
       "buffer_id": "6b0e4f7f10c83b182a8f68ac",
       "date": "2026-12-01T04:39+00:00"
+    },
+    {
+      "index": null,
+      "kind": "story",
+      "buffer_id": "6b0e88afe35817fc986c7969",
+      "date": "2026-12-01T08:43+00:00"
     }
   ],
   "carousel_next": 3,
