@@ -1,13 +1,6 @@
 {
   "next": 22,
-  "pending": {
-    "index": null,
-    "story": 8,
-    "image": "images/2026-12-02_1518_story.jpg",
-    "kind": "story",
-    "caption": "what's your go-to song when you're sad?",
-    "text": "what's your go-to song when you're sad?"
-  },
+  "pending": null,
   "history": [
     {
       "index": 0,
@@ -203,6 +196,12 @@
       "kind": "post",
       "buffer_id": "6b100e50ac2425ed993f553d",
       "date": "2026-12-02T12:25+00:00"
+    },
+    {
+      "index": null,
+      "kind": "story",
+      "buffer_id": "6b1036d357338ac70adda596",
+      "date": "2026-12-02T15:18+00:00"
     }
   ],
   "carousel_next": 3,
