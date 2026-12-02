@@ -1,5 +1,5 @@
 {
-  "next": 8,
+  "next": 9,
   "history": [
     {
       "index": 0,
@@ -72,6 +72,15 @@
         "youtube": "6b0e85965d3b24462332cf2b"
       },
       "date": "2026-12-01T08:30+00:00"
+    },
+    {
+      "index": 8,
+      "title": "UNRANKED Ep. 9 – The Voice",
+      "buffer": {
+        "instagram": "6b10331d57338ac70adb5564",
+        "youtube": "6b10331d4162fbf51d079c13"
+      },
+      "date": "2026-12-02T15:02+00:00"
     }
   ]
 }
