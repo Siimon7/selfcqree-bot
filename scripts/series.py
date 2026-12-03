@@ -73,6 +73,11 @@ def publish():
     caption = ep.get("caption") or f"{ep['hook']}\n\n{ep['title']}\n{ep['question']} 👇\nFollow so you don't miss the next episode.\n.\n.\n{HASHTAGS}"
     done = {}
 
+    only = ep.get("only")
+    if only == "youtube":
+        ig = None
+    if only == "instagram":
+        yt = None
     if ig:
         res = _buffer(CREATE, {"input": dict(base, channelId=ig["id"], text=caption,
                                              metadata={"instagram": {"type": "reel", "shouldShareToFeed": True}})})["createPost"]
