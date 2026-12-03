@@ -5,6 +5,11 @@ on:
     # 1x na dan ob 18:07 UTC (19:07 pri nas pozimi)
     - cron: "7 18 * * *"
   workflow_dispatch:      # gumb "Run workflow" za ročni zagon
+    inputs:
+      index:
+        description: "Številka epizode iz queue.json (prazno = naslednja)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -27,6 +32,7 @@ jobs:
         env:
           BUFFER_TOKEN: ${{ secrets.BUFFER_TOKEN }}
           SERIES_IG: ${{ vars.SERIES_IG }}
+          SERIES_INDEX: ${{ github.event.inputs.index }}
         run: python scripts/series.py publish
 
       - name: Shrani stanje

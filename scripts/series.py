@@ -45,7 +45,17 @@ def pick_channels(chans):
 def publish():
     queue = load(QUEUE, [])
     s = load(STATE, {"next": 0, "history": []})
-    i = s["next"]
+    posted = {h["index"] for h in s["history"]}
+    forced = (os.environ.get("SERIES_INDEX") or "").strip()
+    if forced:
+        i = int(forced)
+        if i in posted:
+            print(f"Epizoda {i} je že objavljena.")
+            return
+    else:
+        i = s["next"]
+        while i in posted:  # preskoči epizode, ki so bile objavljene ročno
+            i += 1
     if i >= len(queue):
         print("Vse epizode so objavljene. Dodaj novo serijo v series/queue.json.")
         return
@@ -60,7 +70,7 @@ def publish():
 
     due = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=5)).isoformat(timespec="seconds").replace("+00:00", "Z")
     base = {"schedulingType": "automatic", "mode": "customScheduled", "dueAt": due, "assets": [{"video": {"url": url}}]}
-    caption = f"{ep['hook']}\n\n{ep['title']}\n{ep['question']} 👇\nFollow so you don't miss the next episode.\n.\n.\n{HASHTAGS}"
+    caption = ep.get("caption") or f"{ep['hook']}\n\n{ep['title']}\n{ep['question']} 👇\nFollow so you don't miss the next episode.\n.\n.\n{HASHTAGS}"
     done = {}
 
     if ig:
@@ -72,7 +82,7 @@ def publish():
         print(f"Instagram {ig['name']}: {ep['title']} ob {res['post']['dueAt']}")
 
     if yt:
-        desc = f"{ep['hook']}\n\n{ep['question']}\nNew episode every day.\n\n{HASHTAGS}"
+        desc = ep.get("description") or f"{ep['hook']}\n\n{ep['question']}\nNew episode every day.\n\n{HASHTAGS}"
         data, err = _buffer_soft(CREATE, {"input": dict(base, channelId=yt["id"], text=desc,
                                                         metadata={"youtube": {"title": ep["title"][:100], "categoryId": "1",
                                                                               "madeForKids": False}})})
@@ -85,7 +95,8 @@ def publish():
 
     s["history"].append({"index": i, "title": ep["title"], "buffer": done,
                          "date": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes")})
-    s["next"] = i + 1
+    if not forced:
+        s["next"] = i + 1
     save_state(s)
 
 
