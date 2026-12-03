@@ -14,6 +14,7 @@
     dave: { outfit: 'tee', shirt: '#E0832F', bottoms: 'pants', shorts: '#3F3A34', skin: '#F0C9A5', hair: '#C9A56A', hairStyle: 'buzz', facialHair: 'beard', build: 'broad', print: 'CREW' },
     okafor: { outfit: 'tee', shirt: '#4E5A4A', bottoms: 'pants', shorts: '#2F2B28', skin: '#6E4A33', hair: '#D8D4CC', hairStyle: 'buzz', facialHair: 'beard', build: 'broad', glasses: 'square' },
     guru: { outfit: 'shirt', shirt: '#F4EEE2', collar: '#F4EEE2', bottoms: 'pants', shorts: '#C9B48A', skin: '#E9C2A0', hair: '#E2C07A', hairStyle: 'quiff', glasses: 'sun' },
+    clerk: { outfit: 'suit', robe: '#D8B23A', trim: '#2A2218', shirt: '#F4EEE2', skin: '#E9C2A0', hair: '#6A4A2A', hairStyle: 'short' },
     okaforYoung: { outfit: 'suit', robe: '#5A4A3A', trim: '#E8DCC0', shirt: '#F4EEE2', skin: '#6E4A33', hair: '#1C1715', hairStyle: 'short' },
   };
   globalThis.CAST = CAST;
@@ -83,7 +84,7 @@
     if (o.pnl !== undefined) {
       G.rrect(ctx, x + w - 420, y + h - 170, 400, 150, 18, { fill: '#141925', lw: 4, stroke: o.pnl >= 0 ? GRN : RED, seed: 901 });
       G.text(ctx, 'P&L TODAY', x + w - 220, y + h - 130, { size: 24, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: '#9AA3B8' });
-      const v = o.pnl; G.text(ctx, (v >= 0 ? '+$' : '-$') + Math.abs(Math.round(v)).toLocaleString('en-US'), x + w - 220, y + h - 72, { size: 64, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: v >= 0 ? GRN : RED });
+      const v = o.pnl, ps = (v >= 0 ? '+$' : '-$') + Math.abs(Math.round(v)).toLocaleString('en-US'); G.text(ctx, ps, x + w - 220, y + h - 72, { size: Math.min(64, Math.floor(560 / ps.length)), align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: v >= 0 ? GRN : RED });
     }
     ctx.restore();
   }
@@ -173,12 +174,12 @@
     for (let k = 0; k < 6; k++) G.line(ctx, [[-120 + k * 50, 160], [-100 + k * 50, 200]], { color: 'rgba(240,230,200,0.35)', lw: 4, seed: 522 + k });
     ctx.restore();
   }
-  function notebook(ctx, x, y, s) {
+  function notebook(ctx, x, y, s, title = 'DAY 1 / 30') {
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
     G.rrect(ctx, -300, -400, 600, 800, 12, { fill: '#F4EEE2', lw: 7, seed: 530 });
     for (let k = 0; k < 13; k++) G.line(ctx, [[-260, -270 + k * 52], [260, -270 + k * 52]], { color: 'rgba(80,120,200,0.35)', lw: 2, seed: 531 + k });
     G.line(ctx, [[-200, -380], [-200, 380]], { color: 'rgba(220,60,60,0.5)', lw: 3, seed: 545 });
-    G.text(ctx, 'DAY 1 / 30', 0, -320, { size: 52, align: 'center', baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: INK });
+    G.text(ctx, title, 0, -320, { size: 52, align: 'center', baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: INK });
     ctx.restore();
   }
   function newspaper(ctx, t, k) {
@@ -281,6 +282,88 @@
       G.text(ctx, 'Trading involves substantial risk of loss.', 490, 1505, { size: 34, align: 'center', fam: 'Inter', weight: 600, color: '#9AA3B8' });
     }
   };
+
+  // ---------------- ep2+: trading pit, rules page, averaging-down diagram, props ----------------
+  const JACKETS = ['#6A5A48', '#4A4A58', '#7A6A50', '#3E5A6E', '#8A4A3A', '#5A6A3A'];
+  function pit(ctx, t, o = {}) {
+    ctx.fillStyle = '#1A1712'; ctx.fillRect(-300, -300, W + 600, H + 600);
+    G.rrect(ctx, 40, 220, 1000, 300, 10, { fill: '#0E120E', lw: 7, seed: 1100 });
+    const r = U.mulberry32(1101);
+    for (let row = 0; row < 3; row++) for (let c = 0; c < 4; c++) {
+      const v = (110 + r() * 9).toFixed(2), up = r() > (o.red ? 0.8 : 0.4);
+      G.text(ctx, ['US', 'TY', 'FV', 'ED'][c] + ' ' + v, 80 + c * 240, 280 + row * 80, { size: 30, baseline: 'middle', fam: 'Bungee', weight: 400, color: up ? '#7CFF8A' : '#FF6A5A' });
+    }
+    if (o.board) G.text(ctx, o.board, 540, 480, { size: 44, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: o.boardCol || GOLD });
+    for (let k = 0; k < 3; k++) G.poly(ctx, [[-40, 1000 + k * 90], [W + 40, 1000 + k * 90], [W + 40, 1090 + k * 90], [-40, 1090 + k * 90]], { fill: ['#3A3026', '#33291F', '#2C231A'][k], lw: 5, seed: 1110 + k, step: 60 });
+    G.rrect(ctx, -40, 1270, W + 80, H, 0, { fill: '#241D16', lw: 5, seed: 1115 });
+    const n = o.crowd ?? 8;
+    for (let i = 0; i < n; i++) {
+      const x = 70 + i * (940 / Math.max(1, n - 1)), y = 990 + (i % 2) * 40, look = o.watch ? clamp((540 - x) / 300, -1, 1) : 0;
+      Ch.person(ctx, { x, y, s: 0.7, pose: 'stand', style: { ...CAST.okaforYoung, skin: ['#E9C2A0', '#C98A62', '#F0C9A5', '#8A5A3A'][i % 4], hair: ['#3A2A20', '#1C1715', '#8A6A40'][i % 3], robe: JACKETS[i % 6] },
+        eyes: o.watch ? 'wide' : 'normal', brows: 'up', mouth: o.watch ? 'o' : 'open', gesture: o.watch ? null : (i + Math.floor(t * 2)) % 3 ? 'pointUp' : 'cheer', look, seed: 1120 + i });
+    }
+  }
+  function rules(ctx, t, o = {}) {
+    black(ctx, '#2A2118');
+    ctx.save(); ctx.translate(520, 800); ctx.rotate(-0.02);
+    G.rrect(ctx, -440, -560, 880, 1120, 12, { fill: '#F4EEE2', lw: 7, seed: 1150 });
+    for (let k = 0; k < 18; k++) G.line(ctx, [[-400, -420 + k * 56], [400, -420 + k * 56]], { color: 'rgba(80,120,200,0.3)', lw: 2, seed: 1151 + k });
+    G.line(ctx, [[-320, -540], [-320, 540]], { color: 'rgba(220,60,60,0.45)', lw: 3, seed: 1170 });
+    G.text(ctx, 'MY RULES', 0, -480, { size: 74, align: 'center', baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: INK });
+    const L = o.lines || ['1. STOP LOSS ON EVERY TRADE', '   (set BEFORE I click buy)', '2. MAX 2 TRADES A DAY', '3. MAX DAILY LOSS: $200', '   (then I stop. no "one more")'];
+    const show = o.show ?? L.length, wr = o.write ?? 1;
+    L.forEach((ln, i) => {
+      if (i >= show) return;
+      const part = i === show - 1 ? ln.slice(0, Math.ceil(ln.length * clamp(wr))) : ln;
+      G.text(ctx, part, -290, -330 + i * 112, { size: ln.startsWith(' ') ? 36 : 44, maxW: 640, baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: ln.startsWith(' ') ? '#5A5A70' : '#1E3A8A' });
+    });
+    if (o.circle !== undefined) { const k = clamp(o.circle); if (k > 0) { ctx.strokeStyle = RED; ctx.lineWidth = 8; ctx.beginPath(); ctx.ellipse(250, -330 + o.circleRow * 112, 120, 60, -0.1, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); ctx.stroke(); } }
+    if (o.cross !== undefined && o.crossK > 0) { const yy = -330 + o.cross * 112, k = clamp(o.crossK); G.line(ctx, [[-300, yy - 30], [lerp(-300, 360, k), yy + 20 * k]], { color: RED, lw: 14, seed: 1180 }); G.line(ctx, [[-300, yy + 30], [lerp(-300, 360, k), yy - 20 * k]], { color: RED, lw: 14, seed: 1181 }); }
+    ctx.restore();
+  }
+  // averaging down: price falls, each buy is bigger, the average follows the price down
+  const D_BOND = series(77, 50, (u) => (u < 0.15 ? 0.012 : u < 0.84 ? -0.014 : 0.07), 0.07, 0.62);
+  function avgDown(ctx, t, k, o = {}) {
+    const x = 60, y = 240, w = 960, h = 980, px = x + 40, py = y + 120, pw = 640, ph = 640;
+    black(ctx, '#0B0E16');
+    G.rrect(ctx, x - 20, y - 20, w + 40, h + 40, 26, { fill: '#0B0E16', lw: 7, seed: 1190 });
+    G.text(ctx, 'AVERAGING DOWN', x + 30, y + 40, { size: 40, baseline: 'middle', fam: 'Bungee', weight: 400, color: GOLD });
+    const pts = [0.78, 0.74, 0.7, 0.66, 0.6, 0.57, 0.5, 0.47, 0.42, 0.36, 0.33, 0.26, 0.22];
+    const n = pts.length, upto = Math.max(2, Math.ceil(n * clamp(k)));
+    ctx.strokeStyle = CREAM; ctx.lineWidth = 6; ctx.beginPath();
+    for (let i = 0; i < upto; i++) { const xx = px + (i / (n - 1)) * pw, yy = py + ph * (1 - pts[i]); i ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke();
+    const buys = [[0, 1], [4, 1], [8, 2], [11, 4]]; let q = 0, cost = 0;
+    buys.forEach(([i, sz], j) => {
+      if (i >= upto) return; q += sz; cost += sz * pts[i];
+      const xx = px + (i / (n - 1)) * pw, yy = py + ph * (1 - pts[i]);
+      G.ellipse(ctx, xx, yy, 18, 18, { fill: GRN, lw: 4, seed: 1191 + j });
+      G.text(ctx, 'BUY ' + sz, xx, yy - 46, { size: 30, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: GRN, stroke: INK, strokeW: 6 });
+      const avg = cost / q, ay = py + ph * (1 - avg);
+      ctx.setLineDash([14, 10]); ctx.strokeStyle = GOLD; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(xx, ay); ctx.lineTo(px + pw, ay); ctx.stroke(); ctx.setLineDash([]);
+      if (j === buys.filter(([bi]) => bi < upto).length - 1) G.text(ctx, 'AVG', px + pw + 14, ay, { size: 28, baseline: 'middle', fam: 'Bungee', weight: 400, color: GOLD });
+    });
+    // position size bar
+    const bx = x + w - 170, by = py + ph, maxQ = 11;
+    G.text(ctx, 'SIZE', bx + 55, py - 20, { size: 30, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: '#9AA3B8' });
+    G.rrect(ctx, bx, py, 110, ph, 10, { fill: '#141925', lw: 4, seed: 1199 });
+    const bh = ph * q / maxQ; if (q) { ctx.fillStyle = RED; ctx.fillRect(bx + 8, by - bh, 94, bh); G.text(ctx, 'x' + q, bx + 55, by - bh - 30, { size: 40, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: RED }); }
+    if (o.note) G.text(ctx, o.note, x + w / 2, y + h - 90, { size: 40, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: o.noteCol || RED, maxW: 900 });
+  }
+  function mug(ctx, x, y, s, t) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    G.rrect(ctx, -60, -110, 120, 120, 14, { fill: '#C9604A', lw: 6, seed: 1200 });
+    ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(66, -52, 30, -1.2, 1.2); ctx.stroke();
+    for (let k = 0; k < 3; k++) { ctx.strokeStyle = 'rgba(240,240,240,0.5)'; ctx.lineWidth = 5; ctx.beginPath(); for (let j = 0; j < 12; j++) { const yy = -130 - j * 12, xx = -30 + k * 30 + Math.sin(j * 0.7 + t * 3 + k) * 10; j ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); }
+    ctx.restore();
+  }
+  function cab(ctx, x, y, s = 1) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    G.poly(ctx, [[-280, 0], [-280, -90], [-170, -100], [-110, -190], [120, -190], [190, -100], [280, -90], [280, 0]], { fill: '#F2C23B', lw: 6, seed: 1210, step: 24 });
+    G.poly(ctx, [[-95, -175], [105, -175], [160, -105], [-150, -105]], { fill: '#2A3550', lw: 4, seed: 1211, step: 14 });
+    G.rrect(ctx, -50, -240, 100, 44, 6, { fill: '#F4EEE2', lw: 4, seed: 1212 }); G.text(ctx, 'TAXI', 0, -217, { size: 26, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: INK });
+    for (const wx of [-170, 170]) { G.ellipse(ctx, wx, 0, 50, 50, { fill: '#1A1A1E', lw: 5, seed: 1213 + wx }); G.ellipse(ctx, wx, 0, 22, 22, { fill: '#9A9AA0', lw: 3, seed: 1214 + wx }); }
+    ctx.restore();
+  }
   // run an episode: SEQ = one {draw, in, cam} per voice line, in order
   const run = (SEQ, ep) => {
     const S = globalThis.SCORE;
@@ -295,5 +378,6 @@
   globalThis.NBM = { U, G, Ch, Shots, Studio, clamp, lerp, ease, W, H, SAFE, INK, RED, GRN, GOLD, CREAM, FLOOR, CAPY, UIY, CAST, MOOD, P,
     series, candles, line, sma, screen, kitchen, table, laptop, hall, warehouse, forklift, street, phone, lambo, book, notebook, newspaper,
     stamp, label, counter, card, quote, dim, black, C, shake, desk, endCard, run,
-    D_FAIL, D_RSI, D_XMAS, D_ICT, D_DAY1, D_DAY2 };
+    D_FAIL, D_RSI, D_XMAS, D_ICT, D_DAY1, D_DAY2,
+    pit, rules, avgDown, mug, cab, D_BOND };
 })();
