@@ -1,13 +1,6 @@
 {
   "next": 24,
-  "pending": {
-    "index": null,
-    "story": 9,
-    "image": "images/2026-12-03_1956_story.jpg",
-    "kind": "story",
-    "caption": "do you replay embarrassing moments before sleep?",
-    "text": "do you replay embarrassing moments before sleep?"
-  },
+  "pending": null,
   "history": [
     {
       "index": 0,
@@ -221,6 +214,12 @@
       "kind": "post",
       "buffer_id": "6b119947b9ee8a2976d1246d",
       "date": "2026-12-03T16:31+00:00"
+    },
+    {
+      "index": null,
+      "kind": "story",
+      "buffer_id": "6b11c973a00cc1d0fe0f80ac",
+      "date": "2026-12-03T19:56+00:00"
     }
   ],
   "carousel_next": 3,
