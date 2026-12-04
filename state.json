@@ -1,12 +1,6 @@
 {
-  "next": 25,
-  "pending": {
-    "index": 25,
-    "image": "videos/2026-12-04_1129.mp4",
-    "kind": "reel",
-    "caption": "yes or no? i need to know 👀\n.\n.\n#genz #funnytweets #relatable #mood #selfcare #tweets #lifequotes #mentalhealth #relatabletweets #relatablememes",
-    "text": "do you ever just stare at the wall and realize you've been doing it for 10 minutes"
-  },
+  "next": 26,
+  "pending": null,
   "history": [
     {
       "index": 0,
@@ -232,6 +226,12 @@
       "kind": "reel",
       "buffer_id": "6b11e7ab937dd5358c191f87",
       "date": "2026-12-03T22:05+00:00"
+    },
+    {
+      "index": 25,
+      "kind": "reel",
+      "buffer_id": "6b12a43ec9d39a7dab30373c",
+      "date": "2026-12-04T11:30+00:00"
     }
   ],
   "carousel_next": 3,
