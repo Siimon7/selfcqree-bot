@@ -1,5 +1,5 @@
 {
-  "next": 11,
+  "next": 12,
   "history": [
     {
       "index": 0,
@@ -142,6 +142,15 @@
         "youtube": "6b140871c85efce53b0abdee"
       },
       "date": "2026-12-05T12:49+00:00"
+    },
+    {
+      "index": 11,
+      "title": "UNRANKED Ep. 12 – One Down (Finale)",
+      "buffer": {
+        "instagram": "6b14a5178f3fff7d729f2a52",
+        "youtube": "6b14a5181835e1e9e9fa5d04"
+      },
+      "date": "2026-12-05T23:58+00:00"
     }
   ]
 }
