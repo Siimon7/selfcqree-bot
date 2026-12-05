@@ -1,6 +1,13 @@
 {
   "next": 27,
-  "pending": null,
+  "pending": {
+    "index": null,
+    "story": 10,
+    "image": "images/2026-12-05_0117_story.jpg",
+    "kind": "story",
+    "caption": "what do you need to hear today?",
+    "text": "what do you need to hear today?"
+  },
   "history": [
     {
       "index": 0,
@@ -241,5 +248,5 @@
     }
   ],
   "carousel_next": 3,
-  "story_next": 10
+  "story_next": 11
 }
