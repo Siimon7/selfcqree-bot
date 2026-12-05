@@ -1,13 +1,6 @@
 {
   "next": 27,
-  "pending": {
-    "index": null,
-    "story": 10,
-    "image": "images/2026-12-05_0117_story.jpg",
-    "kind": "story",
-    "caption": "what do you need to hear today?",
-    "text": "what do you need to hear today?"
-  },
+  "pending": null,
   "history": [
     {
       "index": 0,
@@ -245,6 +238,12 @@
       "kind": "post",
       "buffer_id": "6b133773eeb274c85c120c6f",
       "date": "2026-12-04T21:58+00:00"
+    },
+    {
+      "index": null,
+      "kind": "story",
+      "buffer_id": "6b136654440ea314294c270b",
+      "date": "2026-12-05T01:18+00:00"
     }
   ],
   "carousel_next": 3,
