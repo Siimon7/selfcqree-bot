@@ -364,6 +364,79 @@
     for (const wx of [-170, 170]) { G.ellipse(ctx, wx, 0, 50, 50, { fill: '#1A1A1E', lw: 5, seed: 1213 + wx }); G.ellipse(ctx, wx, 0, 22, 22, { fill: '#9A9AA0', lw: 3, seed: 1214 + wx }); }
     ctx.restore();
   }
+  // ---------------- ep4+: VWAP, shaped price paths, cardboard sketch, chat phone ----------------
+  // candles that follow a shape f(u) in 0..1 (u = time of day), with seeded noise and volume (heavier at the open)
+  function pathData(seed, n, f, noise = 0.025) {
+    const r = U.mulberry32(seed); const out = []; let prev = f(0);
+    for (let i = 0; i < n; i++) {
+      const c = clamp(f((i + 1) / n) + (r() - 0.5) * noise, 0.03, 0.97), o = prev;
+      out.push({ o, c, h: Math.min(0.99, Math.max(o, c) + r() * noise), l: Math.max(0.01, Math.min(o, c) - r() * noise), v: (0.6 + r()) * (i < n * 0.15 ? 2.2 : i > n * 0.85 ? 1.6 : 1) });
+      prev = c;
+    }
+    return out;
+  }
+  // cumulative VWAP = sum(typical price * volume) / sum(volume); resets at index `reset` (a new session)
+  function vwapOf(data, reset = -1) { let pv = 0, vv = 0; return data.map((d, i) => { if (i === reset) { pv = 0; vv = 0; } const tp = (d.h + d.l + d.c) / 3, v = d.v || 1; pv += tp * v; vv += v; return pv / vv; }); }
+  const VX = (data, i) => 80 + i * (920 / data.length) + 920 / data.length / 2, VY = (v) => 340 + 760 * (1 - v);
+  // screen + VWAP line. o: data, upto, vupto, vol (volume bars), reset, cross (mark crossings), entry {i, stop, target, side}
+  function vwapScreen(ctx, t, o) {
+    screen(ctx, t, o);
+    const data = o.data, n = data.length, vw = vwapOf(data, o.reset ?? -1), k = Math.max(1, Math.floor(n * clamp(o.vupto ?? o.upto ?? 1)));
+    if (o.vol) { const maxV = Math.max(...data.map((d) => d.v)); for (let i = 0; i < Math.floor(n * clamp(o.upto ?? 1)); i++) { const bh = 130 * data[i].v / maxV * clamp(o.vol); ctx.fillStyle = data[i].c >= data[i].o ? 'rgba(63,217,138,0.45)' : 'rgba(255,77,94,0.45)'; ctx.fillRect(VX(data, i) - 920 / n * 0.33, 1100 - bh, 920 / n * 0.66, bh); } G.text(ctx, 'VOLUME', 90, 1080, { size: 24, baseline: 'middle', fam: 'Bungee', weight: 400, color: '#9AA3B8' }); }
+    if (o.reset > 0) { const rx = VX(data, o.reset) - 920 / n / 2; ctx.setLineDash([10, 10]); ctx.strokeStyle = '#9AA3B8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(rx, 330); ctx.lineTo(rx, 1110); ctx.stroke(); ctx.setLineDash([]); G.text(ctx, 'NEW DAY', rx + 14, 370, { size: 30, baseline: 'middle', fam: 'Bungee', weight: 400, color: CREAM }); }
+    if (o.vwap !== false) {
+      ctx.save(); ctx.strokeStyle = GOLD; ctx.lineWidth = 8; ctx.lineJoin = 'round'; ctx.shadowColor = 'rgba(242,184,75,0.6)'; ctx.shadowBlur = 14; ctx.beginPath();
+      for (let i = 0; i < k; i++) { if (i === o.reset) { ctx.stroke(); ctx.beginPath(); } i === 0 || i === o.reset ? ctx.moveTo(VX(data, i), VY(vw[i])) : ctx.lineTo(VX(data, i), VY(vw[i])); }
+      ctx.stroke(); ctx.restore();
+      G.text(ctx, 'VWAP', Math.min(930, VX(data, k - 1) + 12), VY(vw[k - 1]) + 34, { size: 30, baseline: 'middle', fam: 'Bungee', weight: 400, color: GOLD, stroke: INK, strokeW: 6 });
+    }
+    if (o.cross) { let c = 0, last = -9; for (let i = 1; i < k; i++) { const a = data[i - 1].c - vw[i - 1], b = data[i].c - vw[i]; if (a * b < 0 && i - last >= 3) { c++; last = i; if (c > (o.crossMax ?? 99)) break; G.ellipse(ctx, VX(data, i), VY(vw[i]), 30, 30, { fill: 'rgba(0,0,0,0)', stroke: CREAM, lw: 5, seed: 1300 + i }); G.text(ctx, String(c), VX(data, i), VY(vw[i]) - 56, { size: 36, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: CREAM, stroke: INK, strokeW: 6 }); } } }
+    if (o.entry) {
+      const e = o.entry, ex = VX(data, e.i), ey = VY(data[e.i].c);
+      const hl = (lv, col, txt) => { const yy = VY(lv); ctx.setLineDash([16, 10]); ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(ex, yy); ctx.lineTo(1000, yy); ctx.stroke(); ctx.setLineDash([]); G.text(ctx, txt, 990, yy - 24, { size: 30, align: 'right', baseline: 'middle', fam: 'Bungee', weight: 400, color: col, stroke: INK, strokeW: 6 }); };
+      if (e.stop !== undefined) hl(e.stop, RED, 'STOP');
+      if (e.target !== undefined) hl(e.target, GRN, 'TARGET 2R');
+      G.ellipse(ctx, ex, ey, 18, 18, { fill: e.side === 'short' ? RED : GRN, lw: 4, seed: 1310 });
+      G.text(ctx, e.side === 'short' ? 'SHORT' : 'LONG', ex - 20, ey - 50, { size: 30, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: CREAM, stroke: INK, strokeW: 6 });
+    }
+    return vw;
+  }
+  const D_TREND = pathData(401, 46, (u) => 0.28 + 0.5 * u - 0.13 * Math.exp(-((u - 0.42) ** 2) / 0.004) - 0.08 * Math.exp(-((u - 0.72) ** 2) / 0.003), 0.03);
+  const D_RANGE = pathData(402, 46, (u) => 0.5 + 0.11 * Math.sin(u * 15 + 0.6) + 0.03 * Math.sin(u * 37), 0.03);
+  // a marker sketch on a cardboard box (kind: 'line' | 'sides' | 'trend' | 'range'), k = drawing progress
+  function cardboard(ctx, t, kind, k = 1) {
+    warehouse(ctx, t); dim(ctx, 0.25);
+    ctx.save(); ctx.translate(540, 760); ctx.rotate(0.015);
+    G.rrect(ctx, -460, -440, 920, 880, 8, { fill: '#C49A68', lw: 7, seed: 1320, hatch: { color: 'rgba(90,55,20,0.14)', gap: 16, angle: 0.05 } });
+    G.rrect(ctx, -460, -440, 920, 70, 4, { fill: '#B48A58', lw: 5, seed: 1321 }); G.line(ctx, [[0, -440], [0, -370]], { lw: 5, seed: 1322 });
+    const M = { lw: 9, color: '#1B1B26' }, n = 60, kk = clamp(k);
+    const f = kind === 'trend' ? (u) => -40 - 320 * u + 110 * Math.exp(-((u - 0.45) ** 2) / 0.006) + 70 * Math.exp(-((u - 0.75) ** 2) / 0.004) : kind === 'range' ? (u) => 60 * Math.sin(u * 17) : (u) => -60 + Math.sin(u * 9) * 70 - u * 60;
+    const vw = kind === 'trend' ? (u) => -10 - 230 * u * (0.6 + 0.4 * u) + 30 : (u) => 0;
+    const pts = [], vp = []; for (let i = 0; i <= n * kk; i++) { const u = i / n; pts.push([-400 + u * 800, 120 + f(u)]); vp.push([-400 + u * 800, 120 + vw(u) * (kind === 'trend' ? 1 : 0) + (kind === 'trend' ? 0 : 0)]); }
+    if (pts.length > 1) G.line(ctx, vp, { ...M, color: '#C0392B', lw: 10, seed: 1323 });
+    if (pts.length > 1) G.line(ctx, pts, { ...M, seed: 1324 });
+    G.text(ctx, 'VWAP', 330, 120 + vw(1) * (kind === 'trend' ? 1 : 0) + 48, { size: 40, align: 'center', baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: '#C0392B' });
+    if (kind === 'sides' && k > 0.3) { G.text(ctx, 'BUYERS WINNING', -250, -170, { size: 60, baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: '#1E5A32' }); G.text(ctx, 'SELLERS WINNING', -250, 330, { size: 60, baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: '#8A1E1E' }); }
+    if (kind === 'trend' || kind === 'range') G.text(ctx, kind === 'trend' ? 'TREND DAY' : 'RANGE DAY', 0, -300, { size: 70, align: 'center', baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: '#1B1B26' });
+    ctx.restore();
+  }
+  // phone chat: msgs = [{from:'them'|'me', text, img?, clown?}]
+  function chat(ctx, t, who, msgs, k = 99) {
+    black(ctx, '#10131C');
+    phone(ctx, 540, 800, 1.35, (c) => {
+      c.fillStyle = '#1A1F2B'; c.fillRect(-205, -430, 410, 860); c.fillStyle = '#232A3A'; c.fillRect(-205, -430, 410, 90);
+      G.text(c, who, 0, -370, { size: 30, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: CREAM });
+      let y = -300;
+      msgs.slice(0, k).forEach((m, j) => {
+        const me = m.from === 'me', bw = 330, bh = m.img ? 200 : m.clown ? 120 : 110, bx = me ? 190 - bw : -190;
+        G.rrect(c, bx, y, bw, bh, 22, { fill: me ? '#2F6FB0' : '#E9E2D0', lw: 3, seed: 1340 + j });
+        if (m.text) { const ls = m.text.split('\n'); ls.forEach((ln, q) => G.text(c, ln, bx + bw / 2, y + bh / 2 + (q - (ls.length - 1) / 2) * 34, { size: 26, align: 'center', baseline: 'middle', fam: 'Inter', weight: 700, color: me ? CREAM : INK })); }
+        if (m.img) { c.fillStyle = '#0B0E16'; c.fillRect(bx + 15, y + 15, bw - 30, bh - 30); const d = D_TREND, vw = vwapOf(d); c.strokeStyle = GOLD; c.lineWidth = 4; c.beginPath(); d.forEach((_, i) => { const xx = bx + 20 + i * (bw - 40) / d.length, yy = y + 20 + (bh - 40) * (1 - vw[i]); i ? c.lineTo(xx, yy) : c.moveTo(xx, yy); }); c.stroke(); }
+        if (m.clown) { const cx = bx + bw / 2, cy = y + bh / 2; G.ellipse(c, cx, cy, 46, 46, { fill: '#F4EEE2', lw: 4, seed: 1350 }); G.ellipse(c, cx - 40, cy - 22, 20, 24, { fill: '#E0832F', lw: 3, seed: 1351 }); G.ellipse(c, cx + 40, cy - 22, 20, 24, { fill: '#E0832F', lw: 3, seed: 1352 }); G.ellipse(c, cx, cy + 4, 13, 13, { fill: RED, lw: 3, seed: 1353 }); G.ellipse(c, cx - 16, cy - 14, 5, 5, { fill: INK, lw: 0, seed: 1354 }); G.ellipse(c, cx + 16, cy - 14, 5, 5, { fill: INK, lw: 0, seed: 1355 }); c.strokeStyle = RED; c.lineWidth = 5; c.beginPath(); c.arc(cx, cy + 12, 22, 0.3, Math.PI - 0.3); c.stroke(); }
+        y += bh + 30;
+      });
+    });
+  }
   // run an episode: SEQ = one {draw, in, cam} per voice line, in order
   const run = (SEQ, ep) => {
     const S = globalThis.SCORE;
@@ -379,5 +452,6 @@
     series, candles, line, sma, screen, kitchen, table, laptop, hall, warehouse, forklift, street, phone, lambo, book, notebook, newspaper,
     stamp, label, counter, card, quote, dim, black, C, shake, desk, endCard, run,
     D_FAIL, D_RSI, D_XMAS, D_ICT, D_DAY1, D_DAY2,
-    pit, rules, avgDown, mug, cab, D_BOND };
+    pit, rules, avgDown, mug, cab, D_BOND,
+    pathData, vwapOf, vwapScreen, VX, VY, D_TREND, D_RANGE, cardboard, chat };
 })();
