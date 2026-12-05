@@ -1,12 +1,6 @@
 {
-  "next": 27,
-  "pending": {
-    "index": 27,
-    "image": "videos/2026-12-05_0411.mp4",
-    "kind": "reel",
-    "caption": "be real, how many times this week? 👇\n.\n.\n#tweets #reminder #selfcare #genz #mood #relatablequotes #feelings #funnytweets #quotes #lifequotes",
-    "text": "i don't need a lot. just good music, a warm blanket, and someone who gets me"
-  },
+  "next": 28,
+  "pending": null,
   "history": [
     {
       "index": 0,
@@ -250,6 +244,12 @@
       "kind": "story",
       "buffer_id": "6b136654440ea314294c270b",
       "date": "2026-12-05T01:18+00:00"
+    },
+    {
+      "index": 27,
+      "kind": "reel",
+      "buffer_id": "6b138f23a9e9f3efc0fda861",
+      "date": "2026-12-05T04:12+00:00"
     }
   ],
   "carousel_next": 3,
