@@ -1,0 +1,44 @@
+[dark] [hit:boom@0.4] Two winners. Three losers. Plus thirty five dollars.
+Okafor said the most important number isn't how often you win.
+I thought he was joking. Winning is the whole point.
+[tense] On break, he pulled a coin out of his pocket.
+Heads, I pay you two dollars. Tails, you pay me one. Ten flips.
+[lofi] [hit:ting@0.3] Tails. Tails. Heads. Tails.
+I lost six flips out of ten.
+Four heads, plus eight. Six tails, minus six. I was up two dollars.
+[warm] I lost most of the time. And I still made money.
+Then Dave walked by. Okafor offered him a different game.
+Heads, Dave wins one dollar. Tails, he pays three.
+[tense] Dave won seven flips out of ten. He was grinning.
+Seven times plus one. Three times minus three. Minus two dollars.
+[hit:thud@0.3] He won seventy percent of the time. And he lost money.
+Dave threw the coin at him. Okafor actually laughed.
+[lofi] That night I learned the word. Expectancy.
+What you make or lose per trade, on average, over many trades.
+Win rate times average win, minus loss rate times average loss.
+My VWAP week. Two wins of ninety. Three losses, fifty, fifty, forty five.
+Forty percent of ninety, thirty six. Sixty percent of forty eight, twenty nine.
+[hit:ting@0.4] Plus seven per trade. Times five, plus thirty five. It matched.
+[dark] Then I understood my first four accounts.
+I grabbed small wins fast. I let losers run, hoping.
+High win rate. Negative expectancy. Exactly like Dave.
+And the guys online with ninety percent win rates?
+Okafor asked: what did the other ten percent cost?
+[tense] Ninety small wins can disappear in one big loss.
+Averaging down wins often. Until one afternoon in ninety eight.
+[lofi] So I got excited. Plus seven a trade. Let's size up!
+Okafor tapped the page. How many trades is this?
+Five.
+[hit:thud@0.3] A coin can land heads five times in a row. Five trades prove nothing.
+You need dozens of trades, same rules, before you trust that number.
+And it changes when the market changes.
+Rule six. Log every trade in R, my risk unit.
+Watch the average R. Not the win rate.
+[warm] Paper days twenty to twenty three. Three trades.
+One win at two R. Two losses at one R. Total, zero.
+A week like that used to make me quit. Now it was just data.
+Still minus one forty five. Seven paper days left.
+[tense] Then Marco texted. A hundred bucks says you quit this month.
+I didn't answer.
+[dark] When I got home, my journal was on the kitchen table. Open.
+[hit:boom@0.5] I never leave it there. So who was reading it?

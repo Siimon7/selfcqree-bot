@@ -437,6 +437,52 @@
       });
     });
   }
+  // ---------------- ep5+: coins, coin-game board, P&L bars, big centered text ----------------
+  // a coin seen edge-on while flipping: spin (radians) squashes it, face 'H' | 'T'
+  function coin(ctx, x, y, r, face = 'H', spin = 0) {
+    const sx = Math.max(0.08, Math.abs(Math.cos(spin)));
+    ctx.save(); ctx.translate(x, y); ctx.scale(sx, 1);
+    G.ellipse(ctx, 0, 0, r, r, { fill: '#D9A93A', lw: 6, seed: 1400 + r });
+    G.ellipse(ctx, 0, 0, r * 0.78, r * 0.78, { fill: '#E8C25A', lw: 3, seed: 1401 + r });
+    if (sx > 0.3) G.text(ctx, face, 0, 4, { size: r * 0.95, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: '#7A5A14' });
+    ctx.restore();
+  }
+  // coin game: o = {title, win, loss, seq: 'TTHT...', n (flips shown), sum (show totals), who}
+  function coinBoard(ctx, t, o) {
+    black(ctx, '#121019');
+    G.text(ctx, o.title || 'THE COIN GAME', 490, 300, { size: 54, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: CREAM });
+    G.text(ctx, `HEADS  +$${o.win}`, 490, 390, { size: 48, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: GRN });
+    G.text(ctx, `TAILS  -$${o.loss}`, 490, 455, { size: 48, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: RED });
+    const seq = o.seq || '', n = Math.min(seq.length, o.n ?? seq.length);
+    for (let j = 0; j < 10; j++) {
+      const x = 150 + (j % 5) * 170, y = 600 + Math.floor(j / 5) * 220;
+      if (j >= n) { G.ellipse(ctx, x, y, 66, 66, { fill: 'rgba(255,255,255,0.04)', lw: 3, stroke: '#3A3648', seed: 1410 + j }); continue; }
+      const h = seq[j] === 'H'; coin(ctx, x, y, 66, seq[j]);
+      G.text(ctx, h ? `+${o.win}` : `-${o.loss}`, x, y + 100, { size: 40, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: h ? GRN : RED });
+    }
+    if (o.sum) {
+      const H = [...seq].filter((c) => c === 'H').length, T = seq.length - H, tot = H * o.win - T * o.loss;
+      G.text(ctx, `${H} x $${o.win} - ${T} x $${o.loss}`, 490, 1030, { size: 46, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: '#9AA3B8' });
+      if (o.sum > 1) stamp(ctx, (tot >= 0 ? '+$' : '-$') + Math.abs(tot), t, o.sumAt ?? 0, { fill: tot >= 0 ? '#2E7D4F' : RED, y: 1160, size: 90 });
+    }
+  }
+  // P&L per trade as bars (vals in $), k = reveal 0..1, optional total
+  function plBars(ctx, vals, k = 1, o = {}) {
+    black(ctx, '#0E1118');
+    if (o.title) G.text(ctx, o.title, 490, 330, { size: 50, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: o.titleCol || CREAM });
+    const base = o.base ?? 740, maxV = Math.max(...vals.map(Math.abs)), sc = (o.h ?? 280) / maxV, n = vals.length, bw = 820 / n;
+    G.line(ctx, [[80, base], [900, base]], { color: '#5A5A70', lw: 4, seed: 1420 });
+    const m = Math.ceil(n * clamp(k));
+    for (let i = 0; i < m; i++) { const v = vals[i], hh = Math.abs(v) * sc; ctx.fillStyle = v >= 0 ? GRN : RED; ctx.fillRect(80 + i * bw + bw * 0.15, v >= 0 ? base - hh : base, bw * 0.7, hh); if (o.labels) G.text(ctx, (v >= 0 ? '+' : '') + v, 80 + i * bw + bw / 2, v >= 0 ? base - hh - 34 : base + hh + 34, { size: 38, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: v >= 0 ? GRN : RED }); }
+    if (o.total && k >= 1) { const tot = vals.reduce((a, b) => a + b, 0); G.text(ctx, 'TOTAL ' + (tot >= 0 ? '+$' : '-$') + Math.abs(tot), 490, o.totalY ?? 1120, { size: 64, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: tot >= 0 ? GRN : RED, stroke: INK, strokeW: 8 }); }
+  }
+  // big centered text line that pops in at t0
+  function bigText(ctx, text, t, t0, y, o = {}) {
+    if (t < t0) return; const k = ease.outBack(clamp((t - t0) / 0.25), 1.8);
+    ctx.save(); ctx.translate(490, y); ctx.scale(k, k);
+    G.text(ctx, text, 0, 0, { size: o.size || 60, align: 'center', baseline: 'middle', fam: o.fam || 'Bungee', weight: 400, color: o.color || CREAM, maxW: 920, ...(o.stroke ? { stroke: INK, strokeW: 8 } : {}) });
+    ctx.restore();
+  }
   // run an episode: SEQ = one {draw, in, cam} per voice line, in order
   const run = (SEQ, ep) => {
     const S = globalThis.SCORE;
@@ -453,5 +499,6 @@
     stamp, label, counter, card, quote, dim, black, C, shake, desk, endCard, run,
     D_FAIL, D_RSI, D_XMAS, D_ICT, D_DAY1, D_DAY2,
     pit, rules, avgDown, mug, cab, D_BOND,
-    pathData, vwapOf, vwapScreen, VX, VY, D_TREND, D_RANGE, cardboard, chat };
+    pathData, vwapOf, vwapScreen, VX, VY, D_TREND, D_RANGE, cardboard, chat,
+    coin, coinBoard, plBars, bigText };
 })();
