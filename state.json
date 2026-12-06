@@ -1,6 +1,13 @@
 {
   "next": 29,
-  "pending": null,
+  "pending": {
+    "index": null,
+    "story": 11,
+    "image": "images/2026-12-06_0029_story.jpg",
+    "kind": "story",
+    "caption": "coffee or tea?",
+    "text": "coffee or tea?"
+  },
   "history": [
     {
       "index": 0,
@@ -259,5 +266,5 @@
     }
   ],
   "carousel_next": 3,
-  "story_next": 11
+  "story_next": 12
 }
