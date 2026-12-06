@@ -1,13 +1,6 @@
 {
   "next": 29,
-  "pending": {
-    "index": null,
-    "story": 11,
-    "image": "images/2026-12-06_0029_story.jpg",
-    "kind": "story",
-    "caption": "coffee or tea?",
-    "text": "coffee or tea?"
-  },
+  "pending": null,
   "history": [
     {
       "index": 0,
@@ -263,6 +256,12 @@
       "kind": "post",
       "buffer_id": "6b14877f917a597feb604673",
       "date": "2026-12-05T21:51+00:00"
+    },
+    {
+      "index": null,
+      "kind": "story",
+      "buffer_id": "6b14ac9a8f3fff7d72a33bcf",
+      "date": "2026-12-06T00:30+00:00"
     }
   ],
   "carousel_next": 3,
