@@ -1,22 +1,6 @@
 {
   "next": 30,
-  "pending": {
-    "index": null,
-    "carousel": 3,
-    "image": "images/2026-12-06_2148_c_0.jpg",
-    "images": [
-      "images/2026-12-06_2148_c_0.jpg",
-      "images/2026-12-06_2148_c_1.jpg",
-      "images/2026-12-06_2148_c_2.jpg",
-      "images/2026-12-06_2148_c_3.jpg",
-      "images/2026-12-06_2148_c_4.jpg",
-      "images/2026-12-06_2148_c_5.jpg",
-      "images/2026-12-06_2148_c_9.jpg"
-    ],
-    "kind": "carousel",
-    "caption": "save this for the next 2am spiral 🌙\n.\n.\n#tweets #relatabletweets #overthinking #mood #lifequotes #mentalhealth #funnytweets #feelings #reminder #relatable",
-    "text": "what to do when your mind won't stop"
-  },
+  "pending": null,
   "history": [
     {
       "index": 0,
@@ -284,6 +268,12 @@
       "kind": "reel",
       "buffer_id": "6b14dae11c202fc1dc4e8e0d",
       "date": "2026-12-06T03:47+00:00"
+    },
+    {
+      "index": null,
+      "kind": "carousel",
+      "buffer_id": "6b15d83f16ab0e50cab34f75",
+      "date": "2026-12-06T21:48+00:00"
     }
   ],
   "carousel_next": 4,
