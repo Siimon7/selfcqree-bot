@@ -1,13 +1,6 @@
 {
   "next": 30,
-  "pending": {
-    "index": null,
-    "story": 12,
-    "image": "images/2026-12-07_0035_story.jpg",
-    "kind": "story",
-    "caption": "what's a boundary you're proud of setting?",
-    "text": "what's a boundary you're proud of setting?"
-  },
+  "pending": null,
   "history": [
     {
       "index": 0,
@@ -281,6 +274,12 @@
       "kind": "carousel",
       "buffer_id": "6b15d83f16ab0e50cab34f75",
       "date": "2026-12-06T21:48+00:00"
+    },
+    {
+      "index": null,
+      "kind": "story",
+      "buffer_id": "6b15ff54e64ea5ccb4f95e30",
+      "date": "2026-12-07T00:35+00:00"
     }
   ],
   "carousel_next": 4,
