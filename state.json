@@ -1,6 +1,13 @@
 {
   "next": 30,
-  "pending": null,
+  "pending": {
+    "index": null,
+    "story": 12,
+    "image": "images/2026-12-07_0035_story.jpg",
+    "kind": "story",
+    "caption": "what's a boundary you're proud of setting?",
+    "text": "what's a boundary you're proud of setting?"
+  },
   "history": [
     {
       "index": 0,
@@ -277,5 +284,5 @@
     }
   ],
   "carousel_next": 4,
-  "story_next": 12
+  "story_next": 13
 }
