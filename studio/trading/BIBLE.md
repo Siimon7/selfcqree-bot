@@ -13,9 +13,10 @@ books, a mentor), new episode every day, every episode UNDER 3 MINUTES, everythi
    slow progress are normal in the story. Wins are modest and earned with risk management.
    The end card always says "Fictional story. Not financial advice. Trading involves substantial risk of loss."
 3. **No prop-firm brand inside the story.** The story says "a prop firm" / "the challenge". The only brand
-   mention is the end card + caption: "TOPSTEP CODE SIIMKE · 50% off your first account · referral code"
+   mention is the end card + caption: "TOPSTEP CODE SIIMKE · discount on your first account · referral code"
    (lib.js `endCard` already draws it). Caption must say it's a referral code and that he may get a reward.
-   If Topstep's Friendsgiving 50% promo ends, change "50% off" in lib.js and the caption.
+   Topstep's Friendsgiving 50% promo ran Nov 16 - Dec 7, 2026 (11:59pm CT); the standard referral discount is 15%
+   (topstep.com/trader-referral-discount-code-disclaimer). Re-check the current promo before stating a % in the caption.
 4. Strategies are explained correctly and neutrally (what the tool is, where it helps, where it fails).
    Never claim a strategy "works" or has a win rate as fact; Leo's numbers are his paper/journal results.
    Real books may be named (Trading in the Zone, Market Wizards, Reminiscences of a Stock Operator,
@@ -87,7 +88,7 @@ Work in a clone of this repo (`studio/trading`). N = next episode number = last 
 6. **Queue + post:** append to `series/queue.json`:
    `{"file":"series/trading/epNN.mp4","title":"NOBODY BELIEVED ME Ep. N – <Title>","hook":..., "question":...,
    "caption":CAPTION,"description":CAPTION}` where CAPTION =
-   "<hook>\n\nNOBODY BELIEVED ME – Episode N\n<question> 👇\nFollow for Episode N+1.\n\nWant to try a challenge yourself? My Topstep referral code SIIMKE = 50% off your first account (current promo, can change). I may receive a reward if you use it.\n\nFictional story. Not financial advice. Trading involves substantial risk of loss.\n.\n.\n#daytrading #trading #propfirm #futures #tradingpsychology #storytime #animation"
+   "<hook>\n\nNOBODY BELIEVED ME – Episode N\n<question> 👇\nFollow for Episode N+1.\n\nWant to try a challenge yourself? My Topstep referral code SIIMKE gives a discount on your first account (standard referral discount 15%; current promos can change it). I may receive a reward if you use it.\n\nFictional story. Not financial advice. Trading involves substantial risk of loss.\n.\n.\n#daytrading #trading #propfirm #futures #tradingpsychology #storytime #animation"
    Commit (episode folder, lib.js changes, video, queue, EPISODES.md row) and push, then post it right away:
    `gh api -X POST repos/Siimon7/selfcqree-bot/actions/workflows/series.yml/dispatches -f ref=main -f 'inputs[index]=<queue index>'`
    and check the run log says "Instagram redinkepisodes: ..." and "YouTube ...". If YouTube fails, report why.

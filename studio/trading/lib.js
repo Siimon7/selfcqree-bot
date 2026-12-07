@@ -277,7 +277,7 @@
       G.text(ctx, 'WANT TO TRY A CHALLENGE?', 490, 935, { size: 34, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: CREAM });
       G.text(ctx, 'TOPSTEP CODE', 490, 995, { size: 36, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: '#9AA3B8' });
       G.text(ctx, 'SIIMKE', 490, 1075, { size: 104, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: GOLD, stroke: INK, strokeW: 10 });
-      G.text(ctx, '50% off your first account · referral code', 490, 1160, { size: 28, align: 'center', baseline: 'middle', fam: 'Inter', weight: 600, color: '#C9C2D6' });
+      G.text(ctx, 'discount on your first account · referral code', 490, 1160, { size: 28, align: 'center', baseline: 'middle', fam: 'Inter', weight: 600, color: '#C9C2D6' });
       G.text(ctx, 'Fictional story. Not financial advice.', 490, 1460, { size: 34, align: 'center', fam: 'Inter', weight: 600, color: '#9AA3B8' });
       G.text(ctx, 'Trading involves substantial risk of loss.', 490, 1505, { size: 34, align: 'center', fam: 'Inter', weight: 600, color: '#9AA3B8' });
     }
@@ -483,6 +483,78 @@
     G.text(ctx, text, 0, 0, { size: o.size || 60, align: 'center', baseline: 'middle', fam: o.fam || 'Bungee', weight: 400, color: o.color || CREAM, maxW: 920, ...(o.stroke ? { stroke: INK, strokeW: 8 } : {}) });
     ctx.restore();
   }
+  // ---------------- ep6+: vending machine, sink, process/outcome grid, stop run chart ----------------
+  // warehouse vending machine; o.bill = 0..1 tape-on progress of a $100 bill, o.label = paper sign under it
+  function vending(ctx, t, x = 540, y = FLOOR, s = 1, o = {}) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    G.rrect(ctx, -230, -820, 460, 820, 16, { fill: '#B23A48', lw: 7, seed: 1500 });
+    G.rrect(ctx, -195, -780, 270, 560, 8, { fill: '#1A2030', lw: 5, seed: 1501 });
+    const r = U.mulberry32(1502);
+    for (let row = 0; row < 5; row++) for (let c = 0; c < 3; c++) G.rrect(ctx, -180 + c * 86, -760 + row * 108, 68, 80, 6, { fill: ['#F2B84B', '#3FD98A', '#7F8CFF', '#FF7AD9', '#4AD6FF'][Math.floor(r() * 5)], lw: 3, seed: 1503 + row * 3 + c });
+    G.rrect(ctx, 100, -740, 100, 220, 6, { fill: '#2A2F3C', lw: 4, seed: 1520 }); for (let k = 0; k < 9; k++) G.ellipse(ctx, 125 + (k % 3) * 25, -700 + Math.floor(k / 3) * 40, 9, 9, { fill: '#9AA3B8', lw: 2, seed: 1521 + k });
+    G.rrect(ctx, -195, -180, 390, 90, 8, { fill: '#0E1118', lw: 5, seed: 1530 });
+    const b = clamp(o.bill ?? 0);
+    if (b > 0) {
+      ctx.save(); ctx.translate(-60, -520 + (1 - b) * 40); ctx.rotate(-0.08); ctx.globalAlpha = b;
+      G.rrect(ctx, -150, -70, 300, 140, 6, { fill: '#9FC48A', lw: 5, seed: 1540 });
+      G.ellipse(ctx, 0, 0, 44, 52, { fill: '#7FA86C', lw: 3, seed: 1541 });
+      G.text(ctx, '100', -105, -38, { size: 30, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: '#2E4A26' }); G.text(ctx, '100', 105, 40, { size: 30, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: '#2E4A26' });
+      G.text(ctx, '$', 0, 4, { size: 54, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: '#2E4A26' });
+      for (const [tx, ty] of [[-150, -70], [150, 70]]) { ctx.save(); ctx.translate(tx, ty); ctx.rotate(0.7); ctx.fillStyle = 'rgba(240,235,210,0.75)'; ctx.fillRect(-40, -14, 80, 28); ctx.restore(); }
+      ctx.restore();
+    }
+    if (o.label) { ctx.save(); ctx.translate(-60, -360); ctx.rotate(0.04); G.rrect(ctx, -170, -50, 340, 100, 4, { fill: '#F4EEE2', lw: 4, seed: 1545 }); G.text(ctx, o.label, 0, 2, { size: 38, align: 'center', baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: INK, maxW: 320 }); ctx.restore(); }
+    ctx.restore();
+  }
+  // kitchen counter + sink (right side), drawn in front of a standing person
+  function sink(ctx, t, x = 760) {
+    G.rrect(ctx, x - 300, 1000, 640, 60, 6, { fill: '#8A8F9A', lw: 6, seed: 1550 });
+    G.rrect(ctx, x - 300, 1056, 640, 400, 0, { fill: '#3A4152', lw: 5, seed: 1551 });
+    G.rrect(ctx, x - 120, 1000, 240, 30, 6, { fill: '#5A606C', lw: 4, seed: 1552 });
+    G.line(ctx, [[x + 40, 1000], [x + 40, 900], [x - 30, 900], [x - 30, 940]], { lw: 10, color: '#B8BCC6', seed: 1553 });
+    for (let k = 0; k < 2; k++) G.rrect(ctx, x - 250 + k * 340, 1110, 200, 300, 6, { fill: '#343B4C', lw: 4, seed: 1554 + k });
+  }
+  // process vs outcome 2x2 drawn on cardboard. k = squares revealed (0..4), hi = highlighted square index
+  const GRID4 = [['GOOD PROCESS', 'GOOD RESULT', 'EARNED', '#1E5A32'], ['GOOD PROCESS', 'BAD RESULT', 'COST OF BUSINESS', '#2D4A6E'], ['BAD PROCESS', 'BAD RESULT', 'LESSON', '#6A4A1E'], ['BAD PROCESS', 'GOOD RESULT', 'DANGER', '#8A1E1E']];
+  function grid4(ctx, t, k = 4, o = {}) {
+    warehouse(ctx, t); dim(ctx, 0.3);
+    ctx.save(); ctx.translate(520, 790); ctx.rotate(-0.012);
+    G.rrect(ctx, -470, -500, 940, 1000, 8, { fill: '#C49A68', lw: 7, seed: 1560, hatch: { color: 'rgba(90,55,20,0.14)', gap: 16, angle: 0.05 } });
+    G.text(ctx, o.title || 'GRADE THE PROCESS', 0, -440, { size: 46, align: 'center', baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: '#1B1B26' });
+    const M = { lw: 8, color: '#1B1B26' };
+    G.line(ctx, [[0, -380], [0, 460]], { ...M, seed: 1561 }); G.line(ctx, [[-430, 40], [430, 40]], { ...M, seed: 1562 });
+    const pos = [[-215, -170], [215, -170], [-215, 250], [215, 250]];
+    for (let i = 0; i < 4; i++) {
+      if (i >= k) continue;
+      const [px, py] = pos[i], [a, b, c, col] = GRID4[i], on = o.hi === i;
+      if (on) { ctx.save(); ctx.strokeStyle = RED; ctx.lineWidth = 10; ctx.beginPath(); ctx.ellipse(px, py, 200, 180, -0.05, 0, Math.PI * 2 * clamp(o.hiK ?? 1)); ctx.stroke(); ctx.restore(); }
+      G.text(ctx, a, px, py - 90, { size: 34, align: 'center', baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: a.startsWith('GOOD') ? '#1E5A32' : '#8A1E1E' });
+      G.text(ctx, b, px, py - 40, { size: 34, align: 'center', baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: b.startsWith('GOOD') ? '#1E5A32' : '#8A1E1E' });
+      G.text(ctx, c, px, py + 50, { size: c.length > 10 ? 36 : 52, align: 'center', baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: col, maxW: 380 });
+    }
+    ctx.restore();
+  }
+  // stop run: a clean long, stop one tick under the low, a wick takes it, then price runs to target. k = 0..1 progress
+  const KP = [[0, 0.62], [0.33, 0.3], [0.45, 0.43], [0.53, 0.36], [0.58, 0.34], [0.62, 0.38], [1, 0.88]];
+  const kpf = (u) => { for (let j = 1; j < KP.length; j++) if (u <= KP[j][0]) { const [a, va] = KP[j - 1], [b, vb] = KP[j]; return lerp(va, vb, (u - a) / (b - a)); } return KP[KP.length - 1][1]; };
+  const D_STOPRUN = pathData(601, 44, kpf, 0.014);
+  const SR = (() => { const d = D_STOPRUN, entryI = 23, hitI = 25, swing = Math.min(...d.slice(10, entryI + 1).map((x) => x.l)), stop = swing - 0.01;
+    for (let i = entryI + 1; i < d.length; i++) if (i !== hitI) d[i].l = Math.max(d[i].l, stop + 0.012);
+    d[hitI].l = stop - 0.006; return { entryI, hitI, stop, target: d[entryI].c + 2 * (d[entryI].c - stop) }; })();
+  function stopRun(ctx, t, k = 1, o = {}) {
+    const data = D_STOPRUN, n = data.length, upto = clamp(k), shown = Math.max(1, Math.floor(n * upto));
+    screen(ctx, t, { data, upto, title: o.title || 'DAY 28', titleCol: GOLD });
+    const { entryI, stop, target } = SR;
+    const X = (i) => 80 + i * (920 / n) + 920 / n / 2, Y = (v) => 340 + 760 * (1 - v);
+    if (shown > entryI) {
+      const hl = (lv, col, txt) => { ctx.setLineDash([16, 10]); ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(X(entryI), Y(lv)); ctx.lineTo(1000, Y(lv)); ctx.stroke(); ctx.setLineDash([]); G.text(ctx, txt, 990, Y(lv) - 24, { size: 30, align: 'right', baseline: 'middle', fam: 'Bungee', weight: 400, color: col, stroke: INK, strokeW: 6 }); };
+      hl(stop, RED, 'MY STOP'); hl(target, GRN, 'TARGET 2R');
+      G.ellipse(ctx, X(entryI), Y(data[entryI].c), 18, 18, { fill: GRN, lw: 4, seed: 1570 }); G.text(ctx, 'LONG', X(entryI) - 20, Y(data[entryI].c) - 50, { size: 30, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: CREAM, stroke: INK, strokeW: 6 });
+    }
+    const hit = shown > SR.hitI ? SR.hitI : -1;
+    if (hit >= 0) { G.ellipse(ctx, X(hit), Y(stop), 34, 34, { fill: 'rgba(0,0,0,0)', stroke: RED, lw: 6, seed: 1571 }); G.text(ctx, 'STOPPED', X(hit) + 150, Y(stop) + 60, { size: 34, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: RED, stroke: INK, strokeW: 6 }); }
+    if (o.crowd) { const kk = clamp(o.crowd); for (let j = 0; j < Math.floor(14 * kk); j++) { const xx = X(8) + j * 38, yy = Y(stop) + 24 + (j % 2) * 20; ctx.fillStyle = 'rgba(255,77,94,0.85)'; ctx.fillRect(xx, yy, 26, 12); } G.text(ctx, "EVERYONE'S STOPS", X(4), Y(stop) + 110, { size: 30, baseline: 'middle', fam: 'Bungee', weight: 400, color: GOLD, stroke: INK, strokeW: 6 }); }
+  }
   // run an episode: SEQ = one {draw, in, cam} per voice line, in order
   const run = (SEQ, ep) => {
     const S = globalThis.SCORE;
@@ -500,5 +572,6 @@
     D_FAIL, D_RSI, D_XMAS, D_ICT, D_DAY1, D_DAY2,
     pit, rules, avgDown, mug, cab, D_BOND,
     pathData, vwapOf, vwapScreen, VX, VY, D_TREND, D_RANGE, cardboard, chat,
-    coin, coinBoard, plBars, bigText };
+    coin, coinBoard, plBars, bigText,
+    vending, sink, grid4, GRID4, stopRun, D_STOPRUN };
 })();
