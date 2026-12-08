@@ -555,6 +555,58 @@
     if (hit >= 0) { G.ellipse(ctx, X(hit), Y(stop), 34, 34, { fill: 'rgba(0,0,0,0)', stroke: RED, lw: 6, seed: 1571 }); G.text(ctx, 'STOPPED', X(hit) + 150, Y(stop) + 60, { size: 34, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: RED, stroke: INK, strokeW: 6 }); }
     if (o.crowd) { const kk = clamp(o.crowd); for (let j = 0; j < Math.floor(14 * kk); j++) { const xx = X(8) + j * 38, yy = Y(stop) + 24 + (j % 2) * 20; ctx.fillStyle = 'rgba(255,77,94,0.85)'; ctx.fillRect(xx, yy, 26, 12); } G.text(ctx, "EVERYONE'S STOPS", X(4), Y(stop) + 110, { size: 30, baseline: 'middle', fam: 'Bungee', weight: 400, color: GOLD, stroke: INK, strokeW: 6 }); }
   }
+
+  // ---------------- ep7+: sweep & reclaim model ----------------
+  // kind 'sweep': obvious low -> wick under it (stops taken) -> candle closes back above -> long, runs to 2R.
+  // kind 'break': same start, weak reclaim -> long -> real breakdown, stop hit.
+  const kp = (P) => (u) => { for (let j = 1; j < P.length; j++) if (u <= P[j][0]) { const [a, va] = P[j - 1], [b, vb] = P[j]; return lerp(va, vb, (u - a) / (b - a)); } return P[P.length - 1][1]; };
+  function mkSweep(seed, kind) {
+    const LV = 0.42, lowI = 11, sweepI = kind === 'sweep' ? 27 : 24, entryI = sweepI + 1;
+    const P = kind === 'sweep' ? [[0, 0.66], [0.27, LV + 0.02], [0.4, 0.58], [0.58, 0.47], [0.62, LV - 0.02], [0.66, 0.47], [1, 0.86]]
+      : [[0, 0.66], [0.27, LV + 0.02], [0.4, 0.57], [0.52, LV - 0.03], [0.56, LV + 0.02], [0.62, LV - 0.08], [1, 0.12]];
+    const d = pathData(seed, 44, kp(P), 0.016);
+    for (let i = 0; i < sweepI; i++) d[i].l = Math.max(d[i].l, LV + 0.006), d[i].c = Math.max(d[i].c, LV + 0.012), d[i].o = Math.max(d[i].o, LV + 0.012);
+    for (let i = 1; i < d.length; i++) d[i].o = d[i - 1].c;
+    d[lowI].l = LV;
+    const sw = d[sweepI]; sw.o = d[sweepI - 1].c; sw.l = LV - (kind === 'sweep' ? 0.07 : 0.035); sw.c = Math.min(sw.o, LV - 0.01); sw.h = Math.max(sw.o, sw.c) + 0.005;
+    const en = d[entryI]; en.o = sw.c; en.c = LV + (kind === 'sweep' ? 0.04 : 0.012); en.h = en.c + 0.006; en.l = Math.min(en.o, en.c) - 0.004;
+    const stop = sw.l - 0.01, entry = en.c, target = entry + 2 * (entry - stop);
+    let hitI = -1;
+    for (let i = entryI + 1; i < d.length; i++) {
+      d[i].o = d[i - 1].c;
+      if (kind === 'sweep') { d[i].l = Math.max(d[i].l, stop + 0.015); d[i].c = Math.max(d[i].c, stop + 0.02); d[i].h = Math.max(d[i].h, d[i].o, d[i].c); if (hitI < 0 && d[i].h >= target) hitI = i; }
+      else { d[i].h = Math.min(d[i].h, target - 0.03); d[i].c = Math.min(d[i].c, target - 0.04); d[i].l = Math.min(d[i].l, d[i].o, d[i].c); if (hitI < 0 && d[i].l <= stop) hitI = i; }
+    }
+    return { d, LV, lowI, sweepI, entryI, stop, entry, target, hitI, kind };
+  }
+  const SW_WIN = mkSweep(701, 'sweep'), SW_FAIL = mkSweep(702, 'break');
+  // o: m (SW_WIN|SW_FAIL), k progress 0..1, step (0 none, 1 level, 2 + sweep mark, 3 + trade lines), title, pnl, stops (cluster 0..1)
+  function sweepScreen(ctx, t, o) {
+    const m = o.m || SW_WIN, data = m.d, n = data.length, k = clamp(o.k ?? 1), shown = Math.max(1, Math.floor(n * k)), step = o.step ?? 3;
+    screen(ctx, t, { data, upto: k, title: o.title || '', titleCol: o.titleCol || GOLD, pnl: o.pnl });
+    const X = (i) => 80 + i * (920 / n) + 920 / n / 2, Y = (v) => 340 + 760 * (1 - v);
+    const tag = (txt, x, y, col, al = 'center') => G.text(ctx, txt, x, y, { size: 30, align: al, baseline: 'middle', fam: 'Bungee', weight: 400, color: col, stroke: INK, strokeW: 6 });
+    if (step >= 1 && shown > m.lowI) {
+      ctx.save(); ctx.strokeStyle = RED; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(X(m.lowI) - 20, Y(m.LV)); ctx.lineTo(1000, Y(m.LV)); ctx.stroke(); ctx.restore();
+      tag(o.lvLabel || 'OBVIOUS LOW', X(m.lowI) - (m.kind === 'sweep' ? 10 : 170), Y(m.LV) + 44, RED, 'left');
+    }
+    if (o.stops) { const kk = clamp(o.stops); for (let j = 0; j < Math.floor(16 * kk); j++) { ctx.fillStyle = 'rgba(255,77,94,0.85)'; ctx.fillRect(X(m.lowI) + 10 + j * 34, Y(m.LV) + 80 + (j % 2) * 18, 24, 11); } tag('SELL STOPS', X(m.lowI) + 270, Y(m.LV) + 150, GOLD); }
+    if (step >= 2 && shown > m.sweepI) { G.ellipse(ctx, X(m.sweepI), Y(data[m.sweepI].l), 40, 40, { fill: 'rgba(0,0,0,0)', stroke: GOLD, lw: 6, seed: 1701 }); tag(m.kind === 'sweep' ? 'SWEEP' : 'BREAK', X(m.sweepI) - (m.kind === 'sweep' ? 0 : 60), Y(data[m.sweepI].l) + 70, GOLD); }
+    if (step >= 3 && shown > m.entryI) {
+      const ex = X(m.entryI), hl = (lv, col, txt) => { ctx.setLineDash([16, 10]); ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(ex, Y(lv)); ctx.lineTo(1000, Y(lv)); ctx.stroke(); ctx.setLineDash([]); tag(txt, 990, Y(lv) - 24, col, 'right'); };
+      hl(m.stop, RED, 'STOP'); hl(m.target, GRN, 'TARGET 2R');
+      G.ellipse(ctx, ex, Y(m.entry), 18, 18, { fill: GRN, lw: 4, seed: 1702 }); tag('LONG', ex, Y(m.entry) - 52, CREAM);
+      if (m.hitI >= 0 && shown > m.hitI) { const yy = m.kind === 'sweep' ? m.target : m.stop; G.ellipse(ctx, X(m.hitI), Y(yy), 34, 34, { fill: 'rgba(0,0,0,0)', stroke: m.kind === 'sweep' ? GRN : RED, lw: 6, seed: 1703 }); if (m.kind !== 'sweep') tag('STOPPED', Math.min(880, X(m.hitI) + 90), Y(yy) + 110, RED); }
+    }
+  }
+  // a list of jargon words that get crossed out one by one (k = 0..1), with `keep` left standing
+  function wordWall(ctx, t, words, k = 0, keep = -1) {
+    black(ctx, '#121019');
+    words.forEach((w, i) => { const col = i % 2, row = Math.floor(i / 2), x = col ? 760 : 320, y = 380 + row * 120;
+      const out = i !== keep && i < Math.floor(words.length * clamp(k) + 0.001);
+      G.text(ctx, w, x, y, { size: 44, align: 'center', baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: i === keep ? GOLD : out ? '#5A5A70' : CREAM, maxW: 420 });
+      if (out) { ctx.strokeStyle = RED; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(x - 190, y + 6); ctx.lineTo(x + 190, y - 6); ctx.stroke(); } });
+  }
   // run an episode: SEQ = one {draw, in, cam} per voice line, in order
   const run = (SEQ, ep) => {
     const S = globalThis.SCORE;
@@ -573,5 +625,6 @@
     pit, rules, avgDown, mug, cab, D_BOND,
     pathData, vwapOf, vwapScreen, VX, VY, D_TREND, D_RANGE, cardboard, chat,
     coin, coinBoard, plBars, bigText,
-    vending, sink, grid4, GRID4, stopRun, D_STOPRUN };
+    vending, sink, grid4, GRID4, stopRun, D_STOPRUN,
+    mkSweep, sweepScreen, SW_WIN, SW_FAIL, wordWall };
 })();
