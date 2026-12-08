@@ -1,13 +1,6 @@
 {
   "next": 32,
-  "pending": {
-    "index": null,
-    "story": 13,
-    "image": "images/2026-12-08_0614_story.jpg",
-    "kind": "story",
-    "caption": "how much water have you had today?",
-    "text": "how much water have you had today?"
-  },
+  "pending": null,
   "history": [
     {
       "index": 0,
@@ -299,6 +292,12 @@
       "kind": "post",
       "buffer_id": "6b1779978f7a00e624ed33ba",
       "date": "2026-12-08T03:29+00:00"
+    },
+    {
+      "index": null,
+      "kind": "story",
+      "buffer_id": "6b17a06eee2d0d4882183979",
+      "date": "2026-12-08T06:15+00:00"
     }
   ],
   "carousel_next": 4,
