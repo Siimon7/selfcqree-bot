@@ -1,17 +1,23 @@
 name: Dnevna objava
 
+# Enkrat na dan (zjutraj) bot pripravi vse tri objave za ta dan in jih pošlje
+# v Buffer z TOČNIMI urami objave. Buffer jih objavi ob pravem času, zato
+# zamude GitHub urnika ne vplivajo več na to, kdaj gre objava ven.
+#
+# Ure objav (slovenski čas, ciljno občinstvo ZDA):
+#   18:00  objava (ob nedeljah carousel)   = 12:00 New York
+#   01:00  reel                            = 19:00 New York
+#   03:00  zgodba z vprašanjem             = 21:00 New York
+# Ure se nastavijo v scripts/post.py (SLOTS).
+
 on:
   schedule:
-    # 2x na dan: 14:07 UTC (15:07 pri nas, 9:07 ZDA vzhod) in 23:07 UTC (0:07 pri nas, 18:07 ZDA vzhod)
-    - cron: "7 14 * * *"
-    - cron: "7 23 * * *"
-    # story z vprašanjem: 18:37 UTC (19:37 pri nas, popoldne v ZDA)
-    - cron: "37 18 * * *"
+    # glavni zagon zjutraj + dva rezervna (če GitHub zagon izpusti ali zamudi);
+    # če je dan že načrtovan, rezervna zagona ne naredita ničesar
+    - cron: "7 6 * * *"
+    - cron: "37 9 * * *"
+    - cron: "17 13 * * *"
   workflow_dispatch:      # gumb "Run workflow" za ročni zagon
-    inputs:
-      kind:
-        description: "post, reel, carousel ali story"
-        default: "post"
 
 permissions:
   contents: write
@@ -31,28 +37,26 @@ jobs:
       - run: pip install pillow requests
       - run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
 
-      - name: Pripravi objavo (popoldne slika, zvečer Reel)
+      - name: Pripravi objave za danes
         env:
-          KIND: ${{ github.event.schedule == '7 23 * * *' && 'reel' || github.event.schedule == '37 18 * * *' && 'story' || inputs.kind || 'post' }}
           SHOP_URL: ${{ vars.SHOP_URL || 'https://payhip.com/selfcqree' }}
-        run: python scripts/post.py prepare "$KIND"
+        run: python scripts/post.py plan
 
-      - name: Naloži sliko na GitHub
+      - name: Naloži slike in videe na GitHub
         run: |
           git config user.name "selfcqree-bot"
           git config user.email "bot@users.noreply.github.com"
           git add -A images videos state.json
-          git commit -m "pripravljena objava"
-          git push
-          sleep 20
+          if git commit -m "pripravljene objave za danes"; then
+            git pull --rebase -q && git push && sleep 30
+          fi
 
-      - name: Objavi na Instagram
+      - name: Pošlji v Buffer z urami objave
         env:
-          IG_TOKEN: ${{ secrets.IG_TOKEN }}
           BUFFER_TOKEN: ${{ secrets.BUFFER_TOKEN }}
           SHOP_URL: ${{ vars.SHOP_URL || 'https://payhip.com/selfcqree' }}
           PINTEREST_BOARD: ${{ vars.PINTEREST_BOARD }}
-        run: python scripts/post.py publish
+        run: python scripts/post.py publish_queue
 
       - name: Shrani stanje
         if: always()
@@ -60,4 +64,4 @@ jobs:
           git add state.json
           [ -f last_error.txt ] && git add last_error.txt
           git commit -m "stanje po objavi" || true
-          git push
+          git pull --rebase -q && git push

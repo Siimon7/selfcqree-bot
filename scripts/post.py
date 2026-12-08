@@ -103,13 +103,13 @@ def prepare_story(s, stamp):
     print("Pripravljen story:", items[i]["q"])
 
 
-def prepare(kind="post"):
+def prepare(kind="post", sunday=None):
     cleanup()
     s = load_state()
     now = datetime.datetime.now(datetime.timezone.utc)
     if kind == "story":
         return prepare_story(s, now.strftime("%Y-%m-%d_%H%M"))
-    if kind == "carousel" or (kind == "post" and now.weekday() == 6):  # nedelja popoldne = carousel
+    if kind == "carousel" or (kind == "post" and (now.weekday() == 6 if sunday is None else sunday)):  # nedelja popoldne = carousel
         return prepare_carousel(s, now.strftime("%Y-%m-%d_%H%M"))
     posts = load_posts()
     if s["next"] >= len(posts):
@@ -201,7 +201,7 @@ def _pinterest_board(channel_id):
     return pick["serviceId"] if pick else None
 
 
-def publish_buffer(p, urls):
+def publish_buffer(p, urls, due=None):
     """Instagram (obvezno) + TikTok za Reels + Pinterest za slike, če sta povezana v Bufferju."""
     chans = _channels()
     ig = next((c for c in chans if c["service"].lower() == "instagram" and "selfcqree" in (c["name"] or "").lower()), None) \
@@ -209,7 +209,7 @@ def publish_buffer(p, urls):
     if not ig:
         fail("V Bufferju ni povezanega Instagram računa. Kanali:", chans)
     kind = p.get("kind", "post")
-    due = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=5)).isoformat(timespec="seconds").replace("+00:00", "Z")
+    due = due or (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=5)).isoformat(timespec="seconds").replace("+00:00", "Z")
     if kind == "reel":
         assets = [{"video": {"url": urls[0]}}]
     else:
@@ -308,8 +308,75 @@ def refresh():
     print("Token podaljšan za %d dni" % (r.get("expires_in", 0) // 86400))
 
 
+# ---------------------------------------------------------------------------
+# Dnevni načrt: GitHub zjutraj pripravi vse tri objave, Buffer jih objavi ob
+# točnih urah. Tako zamude GitHub urnika ne vplivajo več na čas objave.
+# Ure so po slovenskem času, izbrane za občinstvo v ZDA (vzhodna obala -6 h).
+SLOTS = [
+    ("post", 0, 18, 0),    # 18:00 pri nas = 12:00 New York, 9:00 Los Angeles
+    ("reel", 1, 1, 0),     # 01:00 naslednji dan = 19:00 New York, 16:00 LA
+    ("story", 1, 3, 0),    # 03:00 naslednji dan = 21:00 New York, 18:00 LA
+]
+from zoneinfo import ZoneInfo
+TZ = ZoneInfo("Europe/Ljubljana")
+
+
+def plan():
+    s = load_state()
+    today = datetime.datetime.now(TZ).date()
+    if s.get("planned_day") == today.isoformat():
+        print("Današnji dan je že načrtovan:", today)
+        return
+    queue = []
+    for kind, add_days, hh, mm in SLOTS:
+        prepare(kind, sunday=(today.weekday() == 6))
+        s = load_state()
+        p = s["pending"]
+        day = today + datetime.timedelta(days=add_days)
+        p["due_local"] = datetime.datetime(day.year, day.month, day.day, hh, mm, tzinfo=TZ).isoformat()
+        if p.get("index") is not None:      # objava/reel porabita vrstico iz posts.txt
+            s["next"] = p["index"] + 1
+        queue.append(p)
+        s["pending"] = None
+        save_state(s)
+    s["queue"] = queue
+    s["planned_day"] = today.isoformat()
+    save_state(s)
+    for p in queue:
+        print(f"{p['kind']:8} ob {p['due_local']}: {p['text'][:60]}")
+
+
+def publish_queue():
+    repo = os.environ["GITHUB_REPOSITORY"]
+    branch = os.environ.get("GITHUB_REF_NAME", "main")
+    base_url = f"https://raw.githubusercontent.com/{repo}/{branch}/"
+    s = load_state()
+    queue = s.get("queue") or []
+    if not queue:
+        print("V čakalni vrsti ni ničesar.")
+        return
+    now = datetime.datetime.now(datetime.timezone.utc)
+    rest = []
+    for n, p in enumerate(queue):
+        target = datetime.datetime.fromisoformat(p["due_local"]).astimezone(datetime.timezone.utc)
+        earliest = now + datetime.timedelta(minutes=5 + 5 * n)   # če GitHub zamudi čez uro, gre takoj
+        due = max(target, earliest).isoformat(timespec="seconds").replace("+00:00", "Z")
+        urls = [base_url + x for x in p.get("images", [p["image"]])]
+        try:
+            mid = publish_buffer(p, urls, due=due)
+        except SystemExit:
+            rest.append(p)          # ostane v vrsti za naslednji zagon
+            continue
+        s["history"].append({"index": p.get("index"), "kind": p.get("kind"), "buffer_id": mid,
+                             "due": due, "date": now.isoformat(timespec="minutes")})
+    s["queue"] = rest
+    save_state(s)
+    if rest:
+        sys.exit(1)
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "prepare":
         prepare(sys.argv[2] if len(sys.argv) > 2 else "post")
     else:
-        {"publish": publish, "refresh": refresh}[sys.argv[1]]()
+        {"publish": publish, "refresh": refresh, "plan": plan, "publish_queue": publish_queue}[sys.argv[1]]()
