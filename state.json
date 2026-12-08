@@ -1,6 +1,13 @@
 {
   "next": 32,
-  "pending": null,
+  "pending": {
+    "index": null,
+    "story": 13,
+    "image": "images/2026-12-08_0614_story.jpg",
+    "kind": "story",
+    "caption": "how much water have you had today?",
+    "text": "how much water have you had today?"
+  },
   "history": [
     {
       "index": 0,
@@ -295,5 +302,5 @@
     }
   ],
   "carousel_next": 4,
-  "story_next": 13
+  "story_next": 14
 }
