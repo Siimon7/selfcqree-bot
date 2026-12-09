@@ -607,6 +607,34 @@
       G.text(ctx, w, x, y, { size: 44, align: 'center', baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: i === keep ? GOLD : out ? '#5A5A70' : CREAM, maxW: 420 });
       if (out) { ctx.strokeStyle = RED; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(x - 190, y + 6); ctx.lineTo(x + 190, y - 6); ctx.stroke(); } });
   }
+  // ---------------- ep8+: sticky note, contract size compare, fakeout range day ----------------
+  // yellow sticky note; text may contain '\n'; k = 0..1 pop-in (or peel-off when animated down)
+  function sticky(ctx, x, y, text, o = {}) {
+    const k = clamp(o.k ?? 1); if (k <= 0) return;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(o.rot ?? 0.06); ctx.scale((o.s || 1) * k, (o.s || 1) * k); ctx.globalAlpha = Math.min(1, k * 1.5);
+    G.rrect(ctx, -170, -120, 340, 240, 4, { fill: '#F7E26B', lw: 5, seed: 1800 });
+    ctx.fillStyle = 'rgba(0,0,0,0.06)'; ctx.fillRect(-170, -120, 340, 40);
+    const ls = text.split('\n'); ls.forEach((ln, q) => G.text(ctx, ln, 0, 10 + (q - (ls.length - 1) / 2) * 56, { size: o.size || 46, align: 'center', baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: INK, maxW: 300 }));
+    ctx.restore();
+  }
+  // full-size Nasdaq future vs micro: NQ $20/point, MNQ $2/point (1/10). o.risk shows a 10-point stop for both
+  function contracts(ctx, t, o = {}) {
+    black(ctx, '#0E1118');
+    G.text(ctx, o.title || 'SAME CHART. DIFFERENT SIZE.', 490, 300, { size: 44, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: CREAM, maxW: 900 });
+    const box = (x, w, h, name, sub, pp, risk, col, seed) => {
+      G.rrect(ctx, x - w / 2, 1000 - h, w, h, 20, { fill: '#1C2230', lw: 6, stroke: col, seed });
+      G.text(ctx, name, x, 1000 - h + 60, { size: 54, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: col });
+      G.text(ctx, sub, x, 1000 - h + 115, { size: 24, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: '#9AA3B8', maxW: w - 30 });
+      G.text(ctx, pp, x, 1000 - h / 2 + 40, { size: 42, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: CREAM, maxW: w - 30 });
+      if (o.risk) G.text(ctx, risk, x, 1080, { size: 38, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: col, maxW: 420 });
+    };
+    box(290, 400, 560, 'NQ', 'E-MINI NASDAQ-100', '$20 / POINT', '10 PTS = $200', RED, 1810);
+    if ((o.k ?? 1) > 0.5) box(740, 340, 330, 'MNQ', 'MICRO · 1/10 SIZE', '$2 / POINT', '10 PTS = $20', GRN, 1811);
+  }
+  // range day around VWAP with a fake breakout above the range high (~0.62) that falls back in
+  const D_FAKEOUT = pathData(801, 46, kp([[0, 0.46], [0.08, 0.6], [0.16, 0.42], [0.25, 0.58], [0.33, 0.44], [0.42, 0.58], [0.5, 0.6], [0.55, 0.75], [0.62, 0.5], [0.72, 0.44], [0.85, 0.56], [1, 0.5]]), 0.022);
+  const FAKE_HI = 0.62;
+
   // run an episode: SEQ = one {draw, in, cam} per voice line, in order
   const run = (SEQ, ep) => {
     const S = globalThis.SCORE;
@@ -626,5 +654,6 @@
     pathData, vwapOf, vwapScreen, VX, VY, D_TREND, D_RANGE, cardboard, chat,
     coin, coinBoard, plBars, bigText,
     vending, sink, grid4, GRID4, stopRun, D_STOPRUN,
-    mkSweep, sweepScreen, SW_WIN, SW_FAIL, wordWall };
+    mkSweep, sweepScreen, SW_WIN, SW_FAIL, wordWall,
+    sticky, contracts, D_FAKEOUT, FAKE_HI };
 })();
