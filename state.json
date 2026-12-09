@@ -325,36 +325,31 @@
       "buffer_id": "6b17d25bf2d1e54d1c799b32",
       "due": "2026-12-09T02:00:00Z",
       "date": "2026-12-08T09:48+00:00"
+    },
+    {
+      "index": 35,
+      "kind": "post",
+      "buffer_id": "6b189c47db94c08c06d65902",
+      "due": "2026-12-09T17:00:00Z",
+      "date": "2026-12-09T00:09+00:00"
+    },
+    {
+      "index": 36,
+      "kind": "reel",
+      "buffer_id": "6b189c48db94c08c06d6593c",
+      "due": "2026-12-10T00:00:00Z",
+      "date": "2026-12-09T00:09+00:00"
+    },
+    {
+      "index": null,
+      "kind": "story",
+      "buffer_id": "6b189c48db94c08c06d65997",
+      "due": "2026-12-10T02:00:00Z",
+      "date": "2026-12-09T00:09+00:00"
     }
   ],
   "carousel_next": 4,
   "story_next": 16,
-  "queue": [
-    {
-      "index": 35,
-      "image": "images/2026-12-09_0009.jpg",
-      "kind": "post",
-      "caption": "send this to someone who needs it, then tell me who 💌\n.\n.\n#overthinking #genz #relatablememes #reminder #lifequotes #funnytweets #selfcare #quotes #feelings #relatabletweets",
-      "text": "when someone you love says your name in a soft voice >>>",
-      "due_local": "2026-12-09T18:00:00+01:00"
-    },
-    {
-      "index": 36,
-      "image": "videos/2026-12-09_0009.mp4",
-      "kind": "reel",
-      "caption": "reply with an emoji that describes your week 👇\n.\n.\n#relatable #lifequotes #genz #selfcare #relatablequotes #funnytweets #relatabletweets #relatablememes #mentalhealth #tweets",
-      "text": "the way i check if my door is locked 3 times and still think about it in bed",
-      "due_local": "2026-12-10T01:00:00+01:00"
-    },
-    {
-      "index": null,
-      "story": 15,
-      "image": "images/2026-12-09_0009_story.jpg",
-      "kind": "story",
-      "caption": "what's stressing you out this week?",
-      "text": "what's stressing you out this week?",
-      "due_local": "2026-12-10T03:00:00+01:00"
-    }
-  ],
+  "queue": [],
   "planned_day": "2026-12-09"
 }
