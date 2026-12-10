@@ -311,14 +311,14 @@
     G.line(ctx, [[-320, -540], [-320, 540]], { color: 'rgba(220,60,60,0.45)', lw: 3, seed: 1170 });
     G.text(ctx, 'MY RULES', 0, -480, { size: 74, align: 'center', baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: INK });
     const L = o.lines || ['1. STOP LOSS ON EVERY TRADE', '   (set BEFORE I click buy)', '2. MAX 2 TRADES A DAY', '3. MAX DAILY LOSS: $200', '   (then I stop. no "one more")'];
-    const show = o.show ?? L.length, wr = o.write ?? 1;
+    const show = o.show ?? L.length, wr = o.write ?? 1, GAP = o.gap || 112;
     L.forEach((ln, i) => {
       if (i >= show) return;
       const part = i === show - 1 ? ln.slice(0, Math.ceil(ln.length * clamp(wr))) : ln;
-      G.text(ctx, part, -290, -330 + i * 112, { size: ln.startsWith(' ') ? 36 : 44, maxW: 640, baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: ln.startsWith(' ') ? '#5A5A70' : '#1E3A8A' });
+      G.text(ctx, part, -290, -330 + i * GAP, { size: ln.startsWith(' ') ? 36 : 44, maxW: 640, baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: ln.startsWith(' ') ? '#5A5A70' : '#1E3A8A' });
     });
-    if (o.circle !== undefined) { const k = clamp(o.circle); if (k > 0) { ctx.strokeStyle = RED; ctx.lineWidth = 8; ctx.beginPath(); ctx.ellipse(250, -330 + o.circleRow * 112, 120, 60, -0.1, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); ctx.stroke(); } }
-    if (o.cross !== undefined && o.crossK > 0) { const yy = -330 + o.cross * 112, k = clamp(o.crossK); G.line(ctx, [[-300, yy - 30], [lerp(-300, 360, k), yy + 20 * k]], { color: RED, lw: 14, seed: 1180 }); G.line(ctx, [[-300, yy + 30], [lerp(-300, 360, k), yy - 20 * k]], { color: RED, lw: 14, seed: 1181 }); }
+    if (o.circle !== undefined) { const k = clamp(o.circle); if (k > 0) { ctx.strokeStyle = RED; ctx.lineWidth = 8; ctx.beginPath(); ctx.ellipse(250, -330 + o.circleRow * GAP, 120, 60, -0.1, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); ctx.stroke(); } }
+    if (o.cross !== undefined && o.crossK > 0) { const yy = -330 + o.cross * GAP, k = clamp(o.crossK); G.line(ctx, [[-300, yy - 30], [lerp(-300, 360, k), yy + 20 * k]], { color: RED, lw: 14, seed: 1180 }); G.line(ctx, [[-300, yy + 30], [lerp(-300, 360, k), yy - 20 * k]], { color: RED, lw: 14, seed: 1181 }); }
     ctx.restore();
   }
   // averaging down: price falls, each buy is bigger, the average follows the price down
@@ -635,6 +635,38 @@
   const D_FAKEOUT = pathData(801, 46, kp([[0, 0.46], [0.08, 0.6], [0.16, 0.42], [0.25, 0.58], [0.33, 0.44], [0.42, 0.58], [0.5, 0.6], [0.55, 0.75], [0.62, 0.5], [0.72, 0.44], [0.85, 0.56], [1, 0.5]]), 0.022);
   const FAKE_HI = 0.62;
 
+
+  // ---------------- ep9+: napkin (loss aversion), bracket order ticket ----------------
+  // napkin on a table: a loss arrow about twice as long as an equal gain arrow. k = drawing progress 0..1
+  function napkin(ctx, t, k = 1, o = {}) {
+    black(ctx, '#3E2E24');
+    G.rrect(ctx, -40, 200, W + 80, 1300, 0, { fill: '#5A4232', lw: 0, seed: 1900, hatch: { color: 'rgba(0,0,0,0.2)', gap: 12, angle: 0.08 } });
+    ctx.save(); ctx.translate(520, 780); ctx.rotate(-0.03);
+    G.rrect(ctx, -400, -420, 800, 840, 10, { fill: '#F4F1EA', lw: 6, seed: 1901 });
+    for (let j = 0; j < 4; j++) G.line(ctx, [[-380 + j * 10, -400 + j * 6], [-380 + j * 10, 400 - j * 6]], { color: 'rgba(0,0,0,0.05)', lw: 3, seed: 1902 + j });
+    G.text(ctx, o.title || 'HOW IT FEELS', 0, -340, { size: 52, align: 'center', baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: INK });
+    const M = { lw: 12 }, kk = clamp(k);
+    const a1 = clamp(kk * 2), a2 = clamp(kk * 2 - 1);
+    G.line(ctx, [[-180, 20], [-180, 20 - 160 * a1]], { ...M, color: '#1E7A44', seed: 1910 });
+    if (a1 >= 1) { G.line(ctx, [[-220, -100], [-180, -150], [-140, -100]], { ...M, color: '#1E7A44', seed: 1911 }); G.text(ctx, 'WIN $20', -180, 80, { size: 44, align: 'center', baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: '#1E7A44' }); }
+    if (a2 > 0) G.line(ctx, [[180, -120], [180, -120 + 380 * a2]], { ...M, color: '#B0283A', seed: 1912 });
+    if (a2 >= 1) { G.line(ctx, [[140, 210], [180, 260], [220, 210]], { ...M, color: '#B0283A', seed: 1913 }); G.text(ctx, 'LOSE $20', 180, -170, { size: 44, align: 'center', baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: '#B0283A' }); }
+    if (o.x2) G.text(ctx, 'FEELS ~2x', 0, 340, { size: 60, align: 'center', baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: '#B0283A' });
+    ctx.restore();
+  }
+  // bracket order ticket: entry + stop + target sent together (OCO). k = rows revealed 0..1, o.sent stamps it
+  function orderTicket(ctx, t, k = 1, o = {}) {
+    black(ctx, '#0E1118');
+    G.rrect(ctx, 110, 300, 760, 880, 24, { fill: '#141925', lw: 6, stroke: '#3A4258', seed: 1920 });
+    G.text(ctx, 'BRACKET ORDER', 490, 370, { size: 52, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: GOLD });
+    G.text(ctx, 'MNQ · 1 MICRO', 490, 440, { size: 32, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: '#9AA3B8' });
+    const rows = [['ENTRY', 'BUY 1', CREAM], ['STOP', '-10 PTS = -$20', RED], ['TARGET', '+20 PTS = +$40', GRN]];
+    const n = Math.ceil(rows.length * clamp(k) - 0.001);
+    rows.forEach(([a, b, col], i) => { if (i >= n) return; const y = 560 + i * 150; G.rrect(ctx, 150, y - 55, 680, 110, 14, { fill: '#1C2230', lw: 4, stroke: col, seed: 1921 + i }); G.text(ctx, a, 180, y, { size: 38, baseline: 'middle', fam: 'Bungee', weight: 400, color: col }); G.text(ctx, b, 800, y, { size: 36, align: 'right', baseline: 'middle', fam: 'Bungee', weight: 400, color: CREAM, maxW: 440 }); });
+    if (n >= 3) { ctx.strokeStyle = '#9AA3B8'; ctx.lineWidth = 4; ctx.setLineDash([10, 8]); ctx.beginPath(); ctx.moveTo(140, 710); ctx.lineTo(120, 710); ctx.lineTo(120, 860); ctx.lineTo(140, 860); ctx.stroke(); ctx.setLineDash([]); G.text(ctx, 'ONE FILLS, THE OTHER CANCELS', 490, 990, { size: 28, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: '#9AA3B8', maxW: 700 }); }
+    if (o.click !== undefined) { const kk = clamp(o.click); G.rrect(ctx, 290, 1060, 400, 90, 45, { fill: kk > 0.5 ? '#2E7D4F' : '#1E5A3A', lw: 5, seed: 1925 }); G.text(ctx, 'ONE CLICK', 490, 1106, { size: 40, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: CREAM }); }
+  }
+
   // run an episode: SEQ = one {draw, in, cam} per voice line, in order
   const run = (SEQ, ep) => {
     const S = globalThis.SCORE;
@@ -655,5 +687,6 @@
     coin, coinBoard, plBars, bigText,
     vending, sink, grid4, GRID4, stopRun, D_STOPRUN,
     mkSweep, sweepScreen, SW_WIN, SW_FAIL, wordWall,
-    sticky, contracts, D_FAKEOUT, FAKE_HI };
+    sticky, contracts, D_FAKEOUT, FAKE_HI,
+    napkin, orderTicket };
 })();
