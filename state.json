@@ -1,5 +1,5 @@
 {
-  "next": 39,
+  "next": 41,
   "pending": null,
   "history": [
     {
@@ -370,7 +370,33 @@
     }
   ],
   "carousel_next": 4,
-  "story_next": 17,
-  "queue": [],
-  "planned_day": "2026-12-10"
+  "story_next": 18,
+  "queue": [
+    {
+      "index": 39,
+      "image": "images/2026-12-11_0252.jpg",
+      "kind": "post",
+      "caption": "who else? drop a 🫠 in the comments\n.\n.\n#selfcare #quotes #relatable #mood #reminder #funnytweets #genz #lifequotes #overthinking #relatablememes",
+      "text": "the comfort of rewatching a show you've seen 10 times",
+      "due_local": "2026-12-11T18:00:00+01:00"
+    },
+    {
+      "index": 40,
+      "image": "videos/2026-12-11_0252.mp4",
+      "kind": "reel",
+      "caption": "what's your version of this? comment below ⬇️\n.\n.\n#feelings #relatabletweets #relatable #mood #selfcare #reminder #relatablememes #overthinking #funnytweets #tweets",
+      "text": "\"we should hang out sometime\" and then neither of us ever does",
+      "due_local": "2026-12-12T01:00:00+01:00"
+    },
+    {
+      "index": null,
+      "story": 17,
+      "image": "images/2026-12-11_0252_story.jpg",
+      "kind": "story",
+      "caption": "do you talk to yourself out loud?",
+      "text": "do you talk to yourself out loud?",
+      "due_local": "2026-12-12T03:00:00+01:00"
+    }
+  ],
+  "planned_day": "2026-12-11"
 }
