@@ -388,36 +388,31 @@
       "buffer_id": "6b1b6584a8083ebd2163f2d5",
       "due": "2026-12-12T02:00:00Z",
       "date": "2026-12-11T02:52+00:00"
+    },
+    {
+      "index": 41,
+      "kind": "post",
+      "buffer_id": "6b1c848c7581d792d3c9201e",
+      "due": "2026-12-12T17:00:00Z",
+      "date": "2026-12-11T23:17+00:00"
+    },
+    {
+      "index": 42,
+      "kind": "reel",
+      "buffer_id": "6b1c848d22c25a30de44d1a6",
+      "due": "2026-12-13T00:00:00Z",
+      "date": "2026-12-11T23:17+00:00"
+    },
+    {
+      "index": null,
+      "kind": "story",
+      "buffer_id": "6b1c848e6424bceeb2e683ed",
+      "due": "2026-12-13T02:00:00Z",
+      "date": "2026-12-11T23:17+00:00"
     }
   ],
   "carousel_next": 4,
   "story_next": 19,
-  "queue": [
-    {
-      "index": 41,
-      "image": "images/2026-12-11_2316.jpg",
-      "kind": "post",
-      "caption": "yes or no? i need to know 👀\n.\n.\n#overthinking #mood #relatablememes #quotes #feelings #selfcare #relatabletweets #mentalhealth #funnytweets #lifequotes",
-      "text": "me pretending to text someone so i don't look awkward alone",
-      "due_local": "2026-12-12T18:00:00+01:00"
-    },
-    {
-      "index": 42,
-      "image": "videos/2026-12-11_2316.mp4",
-      "kind": "reel",
-      "caption": "be real, how many times this week? 👇\n.\n.\n#relatablequotes #relatable #reminder #selfcare #mood #mentalhealth #relatablememes #lifequotes #overthinking #quotes",
-      "text": "i hate when i'm about to sleep and my brain decides it's time for a full life review",
-      "due_local": "2026-12-13T01:00:00+01:00"
-    },
-    {
-      "index": null,
-      "story": 18,
-      "image": "images/2026-12-11_2316_story.jpg",
-      "kind": "story",
-      "caption": "what's one thing you're proud of this month?",
-      "text": "what's one thing you're proud of this month?",
-      "due_local": "2026-12-13T03:00:00+01:00"
-    }
-  ],
+  "queue": [],
   "planned_day": "2026-12-12"
 }
