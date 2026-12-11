@@ -367,36 +367,31 @@
       "buffer_id": "6b19f04be0c82bff34fd57b7",
       "due": "2026-12-11T02:00:00Z",
       "date": "2026-12-10T00:20+00:00"
+    },
+    {
+      "index": 39,
+      "kind": "post",
+      "buffer_id": "6b1b6583a46e408d209ab290",
+      "due": "2026-12-11T17:00:00Z",
+      "date": "2026-12-11T02:52+00:00"
+    },
+    {
+      "index": 40,
+      "kind": "reel",
+      "buffer_id": "6b1b6583a8083ebd2163f2d3",
+      "due": "2026-12-12T00:00:00Z",
+      "date": "2026-12-11T02:52+00:00"
+    },
+    {
+      "index": null,
+      "kind": "story",
+      "buffer_id": "6b1b6584a8083ebd2163f2d5",
+      "due": "2026-12-12T02:00:00Z",
+      "date": "2026-12-11T02:52+00:00"
     }
   ],
   "carousel_next": 4,
   "story_next": 18,
-  "queue": [
-    {
-      "index": 39,
-      "image": "images/2026-12-11_0252.jpg",
-      "kind": "post",
-      "caption": "who else? drop a 🫠 in the comments\n.\n.\n#selfcare #quotes #relatable #mood #reminder #funnytweets #genz #lifequotes #overthinking #relatablememes",
-      "text": "the comfort of rewatching a show you've seen 10 times",
-      "due_local": "2026-12-11T18:00:00+01:00"
-    },
-    {
-      "index": 40,
-      "image": "videos/2026-12-11_0252.mp4",
-      "kind": "reel",
-      "caption": "what's your version of this? comment below ⬇️\n.\n.\n#feelings #relatabletweets #relatable #mood #selfcare #reminder #relatablememes #overthinking #funnytweets #tweets",
-      "text": "\"we should hang out sometime\" and then neither of us ever does",
-      "due_local": "2026-12-12T01:00:00+01:00"
-    },
-    {
-      "index": null,
-      "story": 17,
-      "image": "images/2026-12-11_0252_story.jpg",
-      "kind": "story",
-      "caption": "do you talk to yourself out loud?",
-      "text": "do you talk to yourself out loud?",
-      "due_local": "2026-12-12T03:00:00+01:00"
-    }
-  ],
+  "queue": [],
   "planned_day": "2026-12-11"
 }
