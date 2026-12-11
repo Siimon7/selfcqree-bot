@@ -23,7 +23,7 @@
     laugh: { eyes: 'happy', brows: 'up', mouth: 'grin' }, shock: { eyes: 'wide', brows: 'up', mouth: 'o' },
     sad: { eyes: 'normal', brows: 'worried', mouth: 'wavy' }, angry: { eyes: 'normal', brows: 'determined', mouth: 'flat' },
     smirk: { eyes: 'normal', brows: 'neutral', mouth: 'smirk' }, tired: { eyes: 'worried', brows: 'worried', mouth: 'flat' },
-    stern: { eyes: 'normal', brows: 'determined', mouth: 'flat' },
+    stern: { eyes: 'normal', brows: 'determined', mouth: 'flat' }, sleep: { eyes: 'sleep', brows: 'neutral', mouth: 'sleep' },
   };
   function P(ctx, who, x, y, o = {}) {
     const mood = MOOD[o.mood || 'neutral'];
@@ -668,6 +668,29 @@
   }
 
   // run an episode: SEQ = one {draw, in, cam} per voice line, in order
+  // ---------------- ep10+: savings jar, closed laptop, blanket ----------------
+  // glass jar with folded bills; fill 0..1, o.label text on the tape
+  function jar(ctx, t, x, y, s = 1, fill = 0.5, o = {}) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    const f = clamp(fill), top = -300, h = 300;
+    for (let k = 0; k < Math.floor(f * 14); k++) { const r = U.mulberry32(900 + k); const bx = -95 + r() * 110, by = -30 - k * (h - 60) / 14 - r() * 8;
+      G.rrect(ctx, bx, by, 90, 34, 4, { fill: k % 3 ? '#7FB07A' : '#9CC48E', lw: 3, seed: 1900 + k }); }
+    G.rrect(ctx, -130, top, 260, h, 34, { fill: 'rgba(200,225,240,0.16)', lw: 7, seed: 1950 });
+    G.rrect(ctx, -110, top - 44, 220, 52, 10, { fill: '#8A6A3A', lw: 6, seed: 1951 });
+    ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(-100, top + 30, 18, h - 70);
+    if (o.label) { G.rrect(ctx, -105, top + 80, 210, 70, 4, { fill: '#F4EEE2', lw: 4, seed: 1952 }); G.text(ctx, o.label, 0, top + 116, { size: 30, align: 'center', baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: INK, maxW: 190 }); }
+    ctx.restore();
+  }
+  // a closed laptop lying flat on the table
+  function laptopClosed(ctx, x, y) {
+    G.poly(ctx, [[x - 250, y], [x + 210, y], [x + 235, y - 26], [x - 225, y - 26]], { fill: '#3A3F4C', lw: 6, seed: 1960, step: 30 });
+    G.line(ctx, [[x - 220, y - 12], [x + 200, y - 12]], { color: '#5A6070', lw: 3, seed: 1961 });
+  }
+  // a blanket draped over a seated/sleeping person (x,y = shoulders)
+  function blanket(ctx, x, y, w = 360, h = 300) {
+    G.poly(ctx, [[x - w / 2, y], [x + w / 2 - 20, y - 20], [x + w / 2 + 20, y + h], [x - w / 2 - 30, y + h]], { fill: '#8E5A6A', lw: 6, seed: 1970, step: 30,
+      hatch: { color: 'rgba(255,255,255,0.14)', gap: 26, angle: 0.8 } });
+  }
   const run = (SEQ, ep) => {
     const S = globalThis.SCORE;
     const shots = S.SHOTS.filter((x) => !x.end);
@@ -688,5 +711,5 @@
     vending, sink, grid4, GRID4, stopRun, D_STOPRUN,
     mkSweep, sweepScreen, SW_WIN, SW_FAIL, wordWall,
     sticky, contracts, D_FAKEOUT, FAKE_HI,
-    napkin, orderTicket };
+    napkin, orderTicket, jar, laptopClosed, blanket };
 })();
