@@ -691,6 +691,51 @@
     G.poly(ctx, [[x - w / 2, y], [x + w / 2 - 20, y - 20], [x + w / 2 + 20, y + h], [x - w / 2 - 30, y + h]], { fill: '#8E5A6A', lw: 6, seed: 1970, step: 30,
       hatch: { color: 'rgba(255,255,255,0.14)', gap: 26, angle: 0.8 } });
   }
+  // ---------------- ep11+: city bus, challenge account panel, stops-of-room bar ----------------
+  // city bus seen from the side (x = center, y = road line), face = 1 | -1
+  function bus(ctx, x, y = FLOOR, s = 1, face = 1) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s * face, s);
+    G.rrect(ctx, -330, -330, 660, 290, 26, { fill: '#2F6FB0', lw: 7, seed: 2100 });
+    G.rrect(ctx, -330, -120, 660, 40, 4, { fill: '#E0B82F', lw: 4, seed: 2101 });
+    for (let k = 0; k < 5; k++) G.rrect(ctx, -300 + k * 115, -300, 95, 110, 8, { fill: 'rgba(170,210,240,0.55)', lw: 5, seed: 2102 + k });
+    G.rrect(ctx, 250, -300, 60, 220, 6, { fill: '#1C2A40', lw: 5, seed: 2108 });
+    G.text(ctx, '14', -240, -165, { size: 40, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: CREAM });
+    for (const wx of [-200, 190]) { G.ellipse(ctx, wx, -36, 48, 48, { fill: '#2A2622', lw: 6, seed: 2110 + wx }); G.ellipse(ctx, wx, -36, 18, 18, { fill: '#8A8A8A', lw: 3, seed: 2111 + wx }); }
+    ctx.restore();
+  }
+  // prop-challenge account page (generic, no brand). o: bal, start (50000), target (+3000), floor (max-loss level),
+  // show: {target, floor, bal, readout}, floorGhost (dashed expected floor), title, q (question on the max-loss readout)
+  function accountPanel(ctx, t, o = {}) {
+    black(ctx, '#0E1118');
+    const start = o.start ?? 50000, tgt = start + (o.target ?? 3000), floor = o.floor ?? start - 2000, bal = o.bal ?? start, sh = o.show || {};
+    const fmt = (v) => '$' + Math.round(v).toLocaleString('en-US');
+    G.rrect(ctx, 90, 250, 800, 880, 26, { fill: '#141925', lw: 6, stroke: '#3A4258', seed: 2120 });
+    G.text(ctx, o.title || 'CHALLENGE #5 · PRACTICE', 490, 310, { size: 34, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: '#9AA3B8', maxW: 740 });
+    G.text(ctx, 'BALANCE', 490, 375, { size: 28, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: '#9AA3B8' });
+    G.text(ctx, fmt(bal), 490, 445, { size: 84, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: bal > start ? GRN : bal < start ? RED : CREAM, stroke: INK, strokeW: 8 });
+    const lo = start - 2600, hi = tgt + 400, Y = (v) => 960 - (v - lo) / (hi - lo) * 420;
+    const lvl = (v, col, txt, dash, below) => { const yy = Y(v), ty = below ? yy + 26 : yy - 26; ctx.save(); if (dash) ctx.setLineDash([16, 12]); ctx.strokeStyle = col; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(130, yy); ctx.lineTo(850, yy); ctx.stroke(); ctx.restore();
+      G.text(ctx, txt, 140, ty, { size: 28, baseline: 'middle', fam: 'Bungee', weight: 400, color: col, stroke: INK, strokeW: 5 }); G.text(ctx, fmt(v), 840, ty, { size: 28, align: 'right', baseline: 'middle', fam: 'Bungee', weight: 400, color: col, stroke: INK, strokeW: 5 }); };
+    lvl(start, '#5A6278', 'START', true);
+    if (sh.target) lvl(tgt, GRN, 'PROFIT TARGET');
+    if (o.floorGhost !== undefined) lvl(o.floorGhost, '#7A5A64', 'EXPECTED', true, true);
+    if (sh.floor) lvl(floor, RED, 'MAX LOSS');
+    if (sh.bal) { const yy = Y(bal); G.ellipse(ctx, 680, yy, 22, 22, { fill: GOLD, lw: 5, seed: 2121 }); G.text(ctx, 'YOU', 620, yy, { size: 30, align: 'right', baseline: 'middle', fam: 'Bungee', weight: 400, color: GOLD, stroke: INK, strokeW: 5 }); }
+    if (sh.readout) {
+      G.text(ctx, 'TO TARGET  ' + fmt(tgt - bal), 490, 1030, { size: 36, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: GRN });
+      G.text(ctx, 'TO MAX LOSS  ' + fmt(bal - floor) + (o.q ? ' ?' : ''), 490, 1085, { size: 36, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: RED });
+    }
+  }
+  // a max-loss budget cut into n stops of equal size; k = 0..1 reveal; o.title, o.sub, o.col
+  function stopsBar(ctx, t, n, k = 1, o = {}) {
+    black(ctx, '#0E1118');
+    G.text(ctx, o.title || 'MAX LOSS $2,000', 490, 380, { size: 54, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: CREAM });
+    if (o.sub) G.text(ctx, o.sub, 490, 460, { size: 38, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: '#9AA3B8', maxW: 880 });
+    const x0 = 110, w = 760, y = 580, h = 200, sw = w / n, m = Math.ceil(n * clamp(k) - 0.001);
+    G.rrect(ctx, x0 - 10, y - 10, w + 20, h + 20, 16, { fill: '#1C2230', lw: 5, seed: 2130 });
+    for (let i = 0; i < m; i++) G.rrect(ctx, x0 + i * sw + 3, y, sw - 6, h, 6, { fill: o.col || RED, lw: 3, seed: 2131 + i });
+    if (k >= 1) { G.text(ctx, String(n), 490, 960, { size: 190, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: o.col || RED, stroke: INK, strokeW: 10 }); G.text(ctx, 'STOPS', 490, 1100, { size: 64, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: CREAM }); }
+  }
   const run = (SEQ, ep) => {
     const S = globalThis.SCORE;
     const shots = S.SHOTS.filter((x) => !x.end);
@@ -711,5 +756,6 @@
     vending, sink, grid4, GRID4, stopRun, D_STOPRUN,
     mkSweep, sweepScreen, SW_WIN, SW_FAIL, wordWall,
     sticky, contracts, D_FAKEOUT, FAKE_HI,
-    napkin, orderTicket, jar, laptopClosed, blanket };
+    napkin, orderTicket, jar, laptopClosed, blanket,
+    bus, accountPanel, stopsBar };
 })();
