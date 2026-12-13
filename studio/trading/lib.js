@@ -736,6 +736,60 @@
     for (let i = 0; i < m; i++) G.rrect(ctx, x0 + i * sw + 3, y, sw - 6, h, 6, { fill: o.col || RED, lw: 3, seed: 2131 + i });
     if (k >= 1) { G.text(ctx, String(n), 490, 960, { size: 190, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: o.col || RED, stroke: INK, strokeW: 10 }); G.text(ctx, 'STOPS', 490, 1100, { size: 64, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: CREAM }); }
   }
+  // ---------------- ep12+: trailing drawdown chart, parking lot, week bars ----------------
+  // closing balance per point (days = [{lab, bal}]) with the max-loss line trailing the best close: floor = best - dd
+  // (o.lock: floor never goes above this value, e.g. the starting balance). k = points revealed 0..1.
+  // o: title, start, dd, lo, hi, ghost (dashed fixed start-dd line), room (bracket on the last shown point), floorLab
+  function trailChart(ctx, t, days, k = 1, o = {}) {
+    black(ctx, '#0E1118');
+    const start = o.start ?? 50000, dd = o.dd ?? 2000, lo = o.lo ?? start - dd - 300, hi = o.hi ?? start + 900;
+    const fmt = (v) => '$' + Math.round(v).toLocaleString('en-US'), sh = (v) => (v / 1000).toFixed(1) + 'K';
+    const BG = { baseline: 'middle', fam: 'Bungee', weight: 400 };
+    G.rrect(ctx, 70, 250, 840, 740, 26, { fill: '#141925', lw: 6, stroke: '#3A4258', seed: 2200 });
+    G.text(ctx, o.title || 'TRAILING DRAWDOWN', 490, 312, { ...BG, size: 38, align: 'center', color: GOLD, maxW: 780 });
+    const n = days.length, x0 = 230, x1 = 840, y0 = 470, y1 = 880;
+    const X = (i) => (n > 1 ? x0 + i * (x1 - x0) / (n - 1) : (x0 + x1) / 2), Y = (v) => y1 - (v - lo) / (hi - lo) * (y1 - y0);
+    for (const v of o.ticks || [start - dd, start, start + 600]) { ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x0 - 20, Y(v)); ctx.lineTo(x1 + 30, Y(v)); ctx.stroke(); G.text(ctx, sh(v), x0 - 34, Y(v), { ...BG, size: 24, align: 'right', color: '#6A7288' }); }
+    let best = -Infinity; const fl = days.map((d) => { best = Math.max(best, d.bal); return d.floor ?? Math.min(o.lock ?? Infinity, best - dd); });
+    const m = Math.max(1, Math.ceil(n * clamp(k) - 0.001));
+    if (o.ghost) { ctx.save(); ctx.setLineDash([14, 10]); ctx.strokeStyle = '#7A5A64'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x0 - 20, Y(start - dd)); ctx.lineTo(x1 + 30, Y(start - dd)); ctx.stroke(); ctx.restore(); G.text(ctx, 'FIXED?', x1 + 20, Y(start - dd) + 30, { ...BG, size: 24, align: 'right', color: '#9A7A84' }); }
+    ctx.save(); ctx.strokeStyle = RED; ctx.lineWidth = 8; ctx.lineJoin = 'round'; ctx.beginPath();
+    for (let i = 0; i < m; i++) { const xa = X(i), xb = i < m - 1 ? X(i + 1) : Math.min(x1 + 30, X(i) + 40); i ? ctx.lineTo(xa, Y(fl[i])) : ctx.moveTo(xa - 20, Y(fl[i])); ctx.lineTo(xb, Y(fl[i])); }
+    ctx.stroke(); ctx.restore();
+    G.text(ctx, 'MAX LOSS', x0 - 10, Y(fl[0]) + 30, { ...BG, size: 24, color: RED, stroke: INK, strokeW: 5 });
+    ctx.save(); ctx.strokeStyle = GOLD; ctx.lineWidth = 6; ctx.beginPath(); for (let i = 0; i < m; i++) i ? ctx.lineTo(X(i), Y(days[i].bal)) : ctx.moveTo(X(i), Y(days[i].bal)); ctx.stroke(); ctx.restore();
+    for (let i = 0; i < m; i++) { G.ellipse(ctx, X(i), Y(days[i].bal), 15, 15, { fill: GOLD, lw: 4, seed: 2201 + i }); G.text(ctx, days[i].lab, X(i), y1 + 56, { ...BG, size: 24, align: 'center', color: '#9AA3B8' }); }
+    const L = m - 1, bal = days[L].bal, f = fl[L];
+    if (o.floorLab !== false) G.text(ctx, fmt(f), Math.min(X(L), x1 - 40), Y(f) - 28, { ...BG, size: 28, align: 'center', color: RED, stroke: INK, strokeW: 6 });
+    if (o.balLab) G.text(ctx, fmt(bal), Math.min(X(L), x1 - 40), Y(bal) - 40, { ...BG, size: 28, align: 'center', color: GOLD, stroke: INK, strokeW: 6 });
+    if (o.room) { const rx = X(L) - 46, ya = Y(bal) + 22, yb = Y(f) - 8; ctx.save(); ctx.strokeStyle = CREAM; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(rx, ya); ctx.lineTo(rx, yb); ctx.moveTo(rx - 14, ya + 16); ctx.lineTo(rx, ya); ctx.lineTo(rx + 14, ya + 16); ctx.moveTo(rx - 14, yb - 16); ctx.lineTo(rx, yb); ctx.lineTo(rx + 14, yb - 16); ctx.stroke(); ctx.restore();
+      G.text(ctx, 'ROOM', rx - 22, (ya + yb) / 2 - 22, { ...BG, size: 30, align: 'right', color: CREAM, stroke: INK, strokeW: 6 }); G.text(ctx, fmt(bal - f), rx - 22, (ya + yb) / 2 + 22, { ...BG, size: 34, align: 'right', color: o.roomCol || CREAM, stroke: INK, strokeW: 6 }); }
+  }
+  // warehouse parking lot at night: wall with dock door, street light, an old car, parking lines
+  function parkingLot(ctx, t) {
+    ctx.fillStyle = '#0F1322'; ctx.fillRect(-300, -300, W + 600, H + 600);
+    G.rrect(ctx, -40, 380, W + 80, 760, 0, { fill: '#2A2826', lw: 5, seed: 2210, hatch: { color: 'rgba(0,0,0,0.18)', gap: 40, angle: 0 } });
+    G.rrect(ctx, 520, 600, 380, 540, 6, { fill: '#3A3A40', lw: 6, seed: 2211, hatch: { color: 'rgba(255,255,255,0.06)', gap: 34, angle: 0 } });
+    G.text(ctx, 'DOCK 4', 710, 560, { size: 40, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: '#E0B82F' });
+    G.rrect(ctx, 150, 300, 16, 840, 4, { fill: '#4A4A50', lw: 4, seed: 2212 }); G.rrect(ctx, 120, 290, 120, 30, 8, { fill: '#5A5A60', lw: 4, seed: 2213 });
+    ctx.save(); ctx.globalCompositeOperation = 'screen'; const g = ctx.createRadialGradient(200, 330, 10, 220, 800, 700); g.addColorStop(0, 'rgba(255,200,120,0.45)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(-100, 300, 900, 1100); ctx.restore();
+    G.rrect(ctx, -40, 1140, W + 80, H, 0, { fill: '#1E1F24', lw: 5, seed: 2214 });
+    for (let k = 0; k < 4; k++) G.line(ctx, [[60 + k * 300, 1160], [10 + k * 300, 1400]], { color: 'rgba(240,230,200,0.5)', lw: 6, seed: 2215 + k });
+  }
+  // a work week as bars with day names; vals in $, 0 = no trade. k = reveal 0..1, o.title, o.total
+  function weekBars(ctx, t, vals, k = 1, o = {}) {
+    black(ctx, '#0E1118');
+    const days = o.days || ['MON', 'TUE', 'WED', 'THU', 'FRI'], n = vals.length, bw = 820 / n, base = o.base ?? 640, maxV = o.max || Math.max(...vals.map(Math.abs), 1), sc = 240 / maxV;
+    const BG = { baseline: 'middle', fam: 'Bungee', weight: 400, align: 'center' };
+    if (o.title) G.text(ctx, o.title, 490, 340, { ...BG, size: 50, color: CREAM });
+    G.line(ctx, [[80, base], [900, base]], { color: '#5A5A70', lw: 4, seed: 2220 });
+    const m = Math.ceil(n * clamp(k) - 0.001);
+    for (let i = 0; i < m; i++) { const v = vals[i], hh = Math.abs(v) * sc, cx = 80 + i * bw + bw / 2;
+      if (v) { ctx.fillStyle = v > 0 ? GRN : RED; ctx.fillRect(cx - bw * 0.35, v > 0 ? base - hh : base, bw * 0.7, hh); }
+      G.text(ctx, v ? (v > 0 ? '+' : '-') + Math.abs(v) : 'NO TRADE', cx, v > 0 ? base - hh - 34 : v < 0 ? base + hh + 34 : base - 34, { ...BG, size: v ? 36 : 22, color: v > 0 ? GRN : v < 0 ? RED : '#9AA3B8' }); }
+    days.slice(0, n).forEach((d, i) => G.text(ctx, d, 80 + i * bw + bw / 2, o.dayY ?? 1000, { ...BG, size: 30, color: i < m ? '#9AA3B8' : '#3A3F50' }));
+    if (o.total && m >= n) { const tot = vals.reduce((a, b) => a + b, 0); G.text(ctx, 'WEEK ' + (tot >= 0 ? '+$' : '-$') + Math.abs(tot), 490, o.totalY ?? 1090, { ...BG, size: 60, color: tot >= 0 ? GRN : RED, stroke: INK, strokeW: 8 }); }
+  }
   const run = (SEQ, ep) => {
     const S = globalThis.SCORE;
     const shots = S.SHOTS.filter((x) => !x.end);
@@ -757,5 +811,6 @@
     mkSweep, sweepScreen, SW_WIN, SW_FAIL, wordWall,
     sticky, contracts, D_FAKEOUT, FAKE_HI,
     napkin, orderTicket, jar, laptopClosed, blanket,
-    bus, accountPanel, stopsBar };
+    bus, accountPanel, stopsBar,
+    trailChart, parkingLot, weekBars };
 })();
