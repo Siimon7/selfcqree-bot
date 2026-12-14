@@ -790,6 +790,37 @@
     days.slice(0, n).forEach((d, i) => G.text(ctx, d, 80 + i * bw + bw / 2, o.dayY ?? 1000, { ...BG, size: 30, color: i < m ? '#9AA3B8' : '#3A3F50' }));
     if (o.total && m >= n) { const tot = vals.reduce((a, b) => a + b, 0); G.text(ctx, 'WEEK ' + (tot >= 0 ? '+$' : '-$') + Math.abs(tot), 490, o.totalY ?? 1090, { ...BG, size: 60, color: tot >= 0 ? GRN : RED, stroke: INK, strokeW: 8 }); }
   }
+  // ---------------- ep13+: news day (economic calendar, data print card, release whipsaw path) ----------------
+  // economic calendar list. rows = [{time, ev, imp: 'high'|'med'|'low', sub}], k = rows revealed 0..1, o.title, o.hi (index to ring)
+  function econCalendar(ctx, t, rows, k = 1, o = {}) {
+    black(ctx, '#0E1118');
+    const BG = { baseline: 'middle', fam: 'Bungee', weight: 400 };
+    G.rrect(ctx, 70, 250, 840, 220 + rows.length * 150, 26, { fill: '#141925', lw: 6, stroke: '#3A4258', seed: 2300 });
+    G.text(ctx, o.title || 'ECONOMIC CALENDAR', 490, 312, { ...BG, size: 38, align: 'center', color: GOLD, maxW: 780 });
+    if (o.sub) G.text(ctx, o.sub, 490, 370, { ...BG, size: 26, align: 'center', color: '#9AA3B8', maxW: 780 });
+    const m = Math.ceil(rows.length * clamp(k) - 0.001), IC = { high: RED, med: '#E0A23F', low: '#5A6278' };
+    for (let i = 0; i < m; i++) { const r = rows[i], y = 470 + i * 150;
+      G.rrect(ctx, 100, y - 60, 780, 120, 14, { fill: i === o.hi ? '#2A1A22' : '#1A2030', lw: 4, stroke: i === o.hi ? RED : '#2A3248', seed: 2301 + i });
+      G.text(ctx, r.time, 130, y, { ...BG, size: 30, color: CREAM });
+      G.text(ctx, r.ev, 330, r.sub ? y - 18 : y, { ...BG, size: 30, color: CREAM, maxW: 430 });
+      if (r.sub) G.text(ctx, r.sub, 330, y + 26, { ...BG, size: 20, color: '#9AA3B8', maxW: 430 });
+      for (let d = 0; d < 3; d++) G.ellipse(ctx, 790 + d * 30, y, 11, 11, { fill: d < ({ high: 3, med: 2, low: 1 })[r.imp] ? IC[r.imp] : '#2A3248', lw: 2, seed: 2310 + i * 3 + d }); }
+  }
+  // economic data release: forecast vs actual. o: title, exp, act, showAct (bool), verdict, verdictCol
+  function newsPrint(ctx, t, o = {}) {
+    black(ctx, '#0E1118');
+    const BG = { baseline: 'middle', fam: 'Bungee', weight: 400, align: 'center' };
+    G.rrect(ctx, 110, 300, 760, 700, 26, { fill: '#141925', lw: 6, stroke: '#3A4258', seed: 2320 });
+    G.text(ctx, o.title || 'CPI · MONTH OVER MONTH', 490, 370, { ...BG, size: 34, color: '#9AA3B8', maxW: 700 });
+    G.text(ctx, 'FORECAST', 300, 470, { ...BG, size: 30, color: '#9AA3B8' }); G.text(ctx, o.exp || '0.3%', 300, 580, { ...BG, size: 96, color: CREAM, stroke: INK, strokeW: 8 });
+    G.text(ctx, 'ACTUAL', 680, 470, { ...BG, size: 30, color: '#9AA3B8' });
+    G.text(ctx, o.showAct ? o.act || '0.4%' : '?', 680, 580, { ...BG, size: 96, color: o.showAct ? RED : '#5A6278', stroke: INK, strokeW: 8 });
+    G.line(ctx, [[490, 450], [490, 640]], { color: '#3A4258', lw: 4, seed: 2321 });
+    if (o.verdict) G.text(ctx, o.verdict, 490, 800, { ...BG, size: 54, color: o.verdictCol || RED, stroke: INK, strokeW: 8, maxW: 700 });
+  }
+  // a release whipsaw: flat into 8:30 (index ~13), one-minute flush, then a rip higher, then chop
+  const D_CPI = (() => { const d = pathData(1301, 44, kp([[0, 0.56], [0.3, 0.57], [0.335, 0.3], [0.37, 0.2], [0.62, 0.84], [0.75, 0.72], [0.86, 0.8], [1, 0.74]]), 0.012); d[13].h = Math.max(d[13].h, 0.68); d[13].v = 6; d[14].v = 5; return d; })();
+  const CPI_I = 13;
   const run = (SEQ, ep) => {
     const S = globalThis.SCORE;
     const shots = S.SHOTS.filter((x) => !x.end);
@@ -812,5 +843,6 @@
     sticky, contracts, D_FAKEOUT, FAKE_HI,
     napkin, orderTicket, jar, laptopClosed, blanket,
     bus, accountPanel, stopsBar,
-    trailChart, parkingLot, weekBars };
+    trailChart, parkingLot, weekBars,
+    econCalendar, newsPrint, D_CPI, CPI_I };
 })();
