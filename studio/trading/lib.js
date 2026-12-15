@@ -821,6 +821,70 @@
   // a release whipsaw: flat into 8:30 (index ~13), one-minute flush, then a rip higher, then chop
   const D_CPI = (() => { const d = pathData(1301, 44, kp([[0, 0.56], [0.3, 0.57], [0.335, 0.3], [0.37, 0.2], [0.62, 0.84], [0.75, 0.72], [0.86, 0.8], [1, 0.74]]), 0.012); d[13].h = Math.max(d[13].h, 0.68); d[13].v = 6; d[14].v = 5; return d; })();
   const CPI_I = 13;
+  // ---------------- ep14+: hospital room, heart monitor, envelope, soup pot ----------------
+  CAST.okaforBed = { ...CAST.okafor, shirt: '#9CC3D8' };
+  CAST.lead = { outfit: 'tee', shirt: '#2F6FB0', bottoms: 'pants', shorts: '#2B2F3A', skin: '#C98A62', hair: '#1C1715', hairStyle: 'short', shoes: '#22242C' };
+  // ECG trace inside a box (x,y = top-left). bpm-ish speed, flat = no beats
+  function ecg(ctx, t, x, y, w, h, o = {}) {
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    ctx.strokeStyle = o.col || GRN; ctx.lineWidth = o.lw || 5; ctx.shadowColor = o.col || GRN; ctx.shadowBlur = 10; ctx.beginPath();
+    const per = o.per || 220, sp = o.speed || 260, mid = y + h * 0.6;
+    for (let px = 0; px <= w; px += 4) { const ph = ((px + t * sp) % per) / per; let v = 0;
+      if (!o.flat) { if (ph > 0.3 && ph < 0.34) v = -0.12; else if (ph > 0.4 && ph < 0.44) v = 0.15 - (ph - 0.4) * 2; else if (ph >= 0.44 && ph < 0.48) v = -0.9 + (ph - 0.44) * 20; else if (ph >= 0.48 && ph < 0.52) v = 0.35; else if (ph > 0.62 && ph < 0.72) v = -0.18 * Math.sin((ph - 0.62) / 0.1 * Math.PI); }
+      const yy = mid + v * h * 0.45; px ? ctx.lineTo(x + px, yy) : ctx.moveTo(x + px, yy); }
+    ctx.stroke(); ctx.restore();
+  }
+  // hospital room: pale wall, window with blinds, heart monitor on a stand, IV pole, bed (behind the patient).
+  // Draw the patient (P(..., 'okaforBed', 640, 1100, {pose:'sit'})) and then bedFront(ctx).
+  function hospital(ctx, t, o = {}) {
+    ctx.fillStyle = '#2C3A44'; ctx.fillRect(-300, -300, W + 600, H + 600);
+    G.rrect(ctx, -40, 160, W + 80, 1100, 0, { fill: '#3E5260', lw: 4, seed: 2400 });
+    G.rrect(ctx, -40, 820, W + 80, 30, 0, { fill: '#5A7282', lw: 4, seed: 2401 });
+    G.rrect(ctx, 80, 300, 330, 380, 8, { fill: o.night ? '#121A2E' : '#8FB2CC', lw: 7, seed: 2402 });
+    for (let k = 0; k < 9; k++) G.line(ctx, [[86, 320 + k * 40], [404, 320 + k * 40]], { color: 'rgba(230,236,240,0.55)', lw: 5, seed: 2403 + k });
+    // monitor
+    G.rrect(ctx, 830, 520, 26, 700, 4, { fill: '#6A7684', lw: 4, seed: 2410 });
+    G.rrect(ctx, 700, 330, 260, 210, 16, { fill: '#1A1E26', lw: 6, seed: 2411 });
+    ctx.fillStyle = '#05080C'; ctx.fillRect(718, 350, 224, 140);
+    ecg(ctx, t, 718, 350, 224, 140, { flat: o.flat });
+    G.text(ctx, o.bpm || '72', 930, 512, { size: 26, align: 'right', baseline: 'middle', fam: 'Bungee', weight: 400, color: GRN });
+    G.text(ctx, '♥', 740, 512, { size: 26, baseline: 'middle', fam: 'Inter', weight: 700, color: (t * 1.2) % 1 < 0.2 ? RED : '#5A2A30' });
+    // IV pole
+    G.rrect(ctx, 470, 300, 12, 920, 4, { fill: '#9AA3B0', lw: 3, seed: 2420 });
+    G.rrect(ctx, 440, 330, 70, 110, 18, { fill: 'rgba(200,230,250,0.6)', lw: 4, seed: 2421 });
+    // bed head + mattress + pillow (behind patient)
+    G.rrect(ctx, 500, 780, 420, 360, 20, { fill: '#C8D2DA', lw: 6, seed: 2430 });
+    G.ellipse(ctx, 680, 880, 150, 60, { fill: '#F2F4F6', lw: 5, seed: 2431 });
+    G.rrect(ctx, -40, 1220, W + 80, H, 0, { fill: '#56646E', lw: 5, seed: 2432, hatch: { color: 'rgba(0,0,0,0.12)', gap: 60, angle: 0 } });
+  }
+  // the blanket/bed front, drawn over a patient sitting at about x 640, y 1100
+  function bedFront(ctx, x = 680) {
+    G.rrect(ctx, x - 260, 1040, 560, 120, 30, { fill: '#E8ECEF', lw: 6, seed: 2440 });
+    G.rrect(ctx, x - 270, 1060, 580, 150, 20, { fill: '#7FA6C2', lw: 6, seed: 2441, hatch: { color: 'rgba(255,255,255,0.18)', gap: 22, angle: 0.6 } });
+    G.rrect(ctx, x - 280, 1200, 600, 30, 6, { fill: '#9AA3B0', lw: 5, seed: 2442 });
+    G.rrect(ctx, x - 270, 1226, 580, 110, 6, { fill: '#B8C2CA', lw: 5, seed: 2444 });
+    for (const lx of [x - 250, x + 270]) G.rrect(ctx, lx, 1330, 20, 50, 4, { fill: '#9AA3B0', lw: 4, seed: 2443 + lx });
+  }
+  // sealed envelope with a name in handwriting; o.rot, o.glow
+  function envelope(ctx, x, y, s = 1, o = {}) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(o.rot ?? -0.05); ctx.scale(s, s);
+    if (o.glow) { ctx.save(); ctx.globalCompositeOperation = 'screen'; const g = ctx.createRadialGradient(0, 0, 40, 0, 0, 520); g.addColorStop(0, `rgba(255,210,140,${0.35 * o.glow})`); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(-600, -600, 1200, 1200); ctx.restore(); }
+    G.rrect(ctx, -300, -190, 600, 380, 10, { fill: '#EDE3CC', lw: 7, seed: 2450 });
+    G.line(ctx, [[-296, -186], [0, 40], [296, -186]], { color: '#B8A884', lw: 6, seed: 2451 });
+    G.ellipse(ctx, 0, 40, 46, 46, { fill: '#8A1E1E', lw: 4, seed: 2452 });
+    G.text(ctx, 'O', 0, 42, { size: 44, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: '#D86A5A' });
+    G.text(ctx, o.name || 'LEO', 0, 120, { size: 64, align: 'center', baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: '#1E3A8A' });
+    ctx.restore();
+  }
+  // a big soup pot (x,y = bottom center)
+  function soupPot(ctx, t, x, y, s = 1) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    G.rrect(ctx, -110, -140, 220, 140, 26, { fill: '#3E8A5A', lw: 6, seed: 2460 });
+    G.rrect(ctx, -125, -160, 250, 30, 10, { fill: '#2E6A44', lw: 5, seed: 2461 });
+    for (const sx of [-1, 1]) G.rrect(ctx, sx * 128 - 18, -120, 36, 22, 8, { fill: '#2E6A44', lw: 4, seed: 2462 + sx });
+    for (let k = 0; k < 3; k++) { ctx.strokeStyle = 'rgba(240,240,240,0.5)'; ctx.lineWidth = 5; ctx.beginPath(); for (let j = 0; j < 10; j++) { const yy = -175 - j * 12, xx = -40 + k * 40 + Math.sin(j * 0.7 + t * 3 + k) * 10; j ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); }
+    ctx.restore();
+  }
   const run = (SEQ, ep) => {
     const S = globalThis.SCORE;
     const shots = S.SHOTS.filter((x) => !x.end);
@@ -844,5 +908,6 @@
     napkin, orderTicket, jar, laptopClosed, blanket,
     bus, accountPanel, stopsBar,
     trailChart, parkingLot, weekBars,
-    econCalendar, newsPrint, D_CPI, CPI_I };
+    econCalendar, newsPrint, D_CPI, CPI_I,
+    ecg, hospital, bedFront, envelope, soupPot };
 })();
