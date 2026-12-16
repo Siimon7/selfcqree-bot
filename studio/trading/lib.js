@@ -885,6 +885,23 @@
     for (let k = 0; k < 3; k++) { ctx.strokeStyle = 'rgba(240,240,240,0.5)'; ctx.lineWidth = 5; ctx.beginPath(); for (let j = 0; j < 10; j++) { const yy = -175 - j * 12, xx = -40 + k * 40 + Math.sin(j * 0.7 + t * 3 + k) * 10; j ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); }
     ctx.restore();
   }
+  // ---------------- ep15+: handwritten letter ----------------
+  // an unfolded handwritten letter. lines = [text | [text, color]], k = 0..1 writes the text in, o.title (top-right note), o.done = lines already fully shown
+  function letter(ctx, t, lines, k = 1, o = {}) {
+    black(ctx, o.bg || '#1A140E');
+    ctx.save(); ctx.translate(500, 780); ctx.rotate(o.rot ?? -0.025);
+    G.rrect(ctx, -400, -500, 800, 1000, 8, { fill: '#F1E8D2', lw: 7, seed: 2500 });
+    G.line(ctx, [[-396, -10], [396, -10]], { color: 'rgba(120,100,60,0.25)', lw: 3, seed: 2501 });
+    if (o.title) G.text(ctx, o.title, 360, -440, { size: 30, align: 'right', baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: '#8A7A5A' });
+    const L = lines.map((l) => (Array.isArray(l) ? l : [l, '#1E3A8A'])), done = o.done || 0, tot = L.slice(done).reduce((a, l) => a + l[0].length, 0);
+    let left = Math.ceil(tot * clamp(k));
+    L.forEach(([txt, col], i) => {
+      const n = i < done ? txt.length : Math.max(0, Math.min(txt.length, left)); if (i >= done) left -= txt.length;
+      if (n > 0) G.text(ctx, txt.slice(0, n), -340, (o.top ?? -360) + i * (o.gap || 100), { size: o.size || 54, baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: col, maxW: 690 });
+    });
+    if (o.sign) G.text(ctx, o.sign, 340, 420, { size: 50, align: 'right', baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: '#1E3A8A' });
+    ctx.restore();
+  }
   const run = (SEQ, ep) => {
     const S = globalThis.SCORE;
     const shots = S.SHOTS.filter((x) => !x.end);
@@ -909,5 +926,6 @@
     bus, accountPanel, stopsBar,
     trailChart, parkingLot, weekBars,
     econCalendar, newsPrint, D_CPI, CPI_I,
-    ecg, hospital, bedFront, envelope, soupPot };
+    ecg, hospital, bedFront, envelope, soupPot,
+    letter };
 })();
