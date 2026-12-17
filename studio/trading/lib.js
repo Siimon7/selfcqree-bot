@@ -902,6 +902,44 @@
     if (o.sign) G.text(ctx, o.sign, 340, 420, { size: 50, align: 'right', baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: '#1E3A8A' });
     ctx.restore();
   }
+  // ---------------- ep16+: order entry size box, funded payout panel ----------------
+  // order entry: QTY box (o.qty string, o.cursor blinks), then risk per 10-pt stop on micros ($2/pt), room and stops of room.
+  // o.room (default 2000), o.title
+  function orderEntry(ctx, t, o = {}) {
+    black(ctx, '#0E1118');
+    const BG = { baseline: 'middle', fam: 'Bungee', weight: 400 }, room = o.room ?? 2000, qs = String(o.qty ?? ''), q = parseInt(qs, 10) || 0;
+    G.rrect(ctx, 110, 280, 760, 900, 24, { fill: '#141925', lw: 6, stroke: '#3A4258', seed: 2600 });
+    G.text(ctx, o.title || 'ORDER · MNQ MICRO', 490, 350, { ...BG, size: 40, align: 'center', color: GOLD, maxW: 700 });
+    G.text(ctx, 'QTY', 170, 490, { ...BG, size: 44, color: '#9AA3B8' });
+    G.rrect(ctx, 330, 420, 400, 140, 16, { fill: '#0B0E16', lw: 5, stroke: q >= 10 ? RED : '#5A6278', seed: 2601 });
+    G.text(ctx, qs, 530, 494, { ...BG, size: 110, align: 'center', color: q >= 10 ? RED : CREAM, stroke: INK, strokeW: 8 });
+    if (o.cursor && (t * 2) % 1 < 0.55) { const cx = 530 + qs.length * 40 + 12; ctx.fillStyle = CREAM; ctx.fillRect(cx, 448, 8, 90); }
+    if (q > 0 && o.math !== false) {
+      const risk = q * 20, n = Math.floor(room / risk), fmt = (v) => '$' + v.toLocaleString('en-US');
+      const rows = [['RISK / STOP', fmt(risk), q >= 10 ? RED : CREAM], ['ROOM', fmt(room), CREAM], ['STOPS OF ROOM', String(n), n >= 20 ? GRN : RED]];
+      rows.forEach(([a, b, col], i) => { const y = 680 + i * 130; G.rrect(ctx, 150, y - 50, 680, 100, 14, { fill: '#1C2230', lw: 4, stroke: i === 2 ? col : '#2A3248', seed: 2602 + i });
+        G.text(ctx, a, 180, y, { ...BG, size: 34, color: '#9AA3B8' }); G.text(ctx, b, 800, y, { ...BG, size: 48, align: 'right', color: col }); });
+    }
+    G.text(ctx, '10-PT STOP · $2 / PT / MICRO', 490, 1110, { ...BG, size: 26, align: 'center', color: '#5A6278' });
+  }
+  // funded account payout page (generic, no brand). o: bal, have (winning days), need, k (0..1 days fill), on (button lit), amount (text)
+  function payoutPanel(ctx, t, o = {}) {
+    black(ctx, '#0E1118');
+    const BG = { baseline: 'middle', fam: 'Bungee', weight: 400, align: 'center' }, have = o.have ?? 0, need = o.need ?? 5, fmt = (v) => '$' + Math.round(v).toLocaleString('en-US');
+    G.rrect(ctx, 90, 250, 800, 900, 26, { fill: '#141925', lw: 6, stroke: '#3A4258', seed: 2620 });
+    G.text(ctx, o.title || 'FUNDED ACCOUNT · PAYOUTS', 490, 310, { ...BG, size: 34, color: '#9AA3B8', maxW: 740 });
+    G.text(ctx, 'BALANCE', 490, 375, { ...BG, size: 28, color: '#9AA3B8' });
+    G.text(ctx, fmt(o.bal ?? 50000), 490, 445, { ...BG, size: 84, color: (o.bal ?? 50000) > 50000 ? GRN : CREAM, stroke: INK, strokeW: 8 });
+    G.text(ctx, 'WINNING DAYS', 490, 560, { ...BG, size: 30, color: '#9AA3B8' });
+    const tot = Math.max(have, need), m = Math.floor(have * clamp(o.k ?? 1) + 0.001);
+    for (let i = 0; i < tot; i++) { const x = 490 + (i - (tot - 1) / 2) * 105; G.ellipse(ctx, x, 650, 40, 40, { fill: i < m ? '#2E7D4F' : '#1C2230', lw: 5, stroke: i < need ? '#5A6278' : GOLD, seed: 2621 + i }); if (i < m) G.text(ctx, '✓', x, 652, { ...BG, size: 40, color: CREAM }); }
+    G.text(ctx, `${m} / ${need}`, 490, 740, { ...BG, size: 44, color: m >= need ? GRN : CREAM });
+    if (o.amount) G.text(ctx, 'AMOUNT  ' + o.amount, 490, 840, { ...BG, size: 44, color: GOLD, stroke: INK, strokeW: 6 });
+    const on = !!o.on;
+    if (on) { ctx.save(); ctx.globalCompositeOperation = 'screen'; const g = ctx.createRadialGradient(490, 970, 20, 490, 970, 420); g.addColorStop(0, `rgba(80,230,140,${0.35 + 0.15 * Math.sin(t * 6)})`); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 600, W, 800); ctx.restore(); }
+    G.rrect(ctx, 190, 905, 600, 130, 65, { fill: on ? '#2E9D5F' : '#2A2F3C', lw: 6, seed: 2630 });
+    G.text(ctx, 'REQUEST PAYOUT', 490, 972, { ...BG, size: 46, color: on ? CREAM : '#5A6278' });
+  }
   const run = (SEQ, ep) => {
     const S = globalThis.SCORE;
     const shots = S.SHOTS.filter((x) => !x.end);
@@ -927,5 +965,5 @@
     trailChart, parkingLot, weekBars,
     econCalendar, newsPrint, D_CPI, CPI_I,
     ecg, hospital, bedFront, envelope, soupPot,
-    letter };
+    letter, orderEntry, payoutPanel };
 })();
