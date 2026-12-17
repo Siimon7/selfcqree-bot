@@ -1,5 +1,5 @@
 {
-  "next": 50,
+  "next": 52,
   "pending": null,
   "history": [
     {
@@ -496,7 +496,33 @@
     }
   ],
   "carousel_next": 5,
-  "story_next": 23,
-  "queue": [],
-  "planned_day": "2026-12-16"
+  "story_next": 24,
+  "queue": [
+    {
+      "index": 50,
+      "image": "images/2026-12-17_1251.jpg",
+      "kind": "post",
+      "caption": "what's your version of this? comment below ⬇️\n.\n.\n#funnytweets #selfcare #overthinking #mentalhealth #mood #tweets #genz #relatablequotes #lifequotes #relatablememes",
+      "text": "the version of me in my head is so much more productive than the real one",
+      "due_local": "2026-12-17T18:00:00+01:00"
+    },
+    {
+      "index": 51,
+      "image": "videos/2026-12-17_1251.mp4",
+      "kind": "reel",
+      "caption": "who else? drop a 🫠 in the comments\n.\n.\n#funnytweets #relatabletweets #lifequotes #relatablememes #mood #mentalhealth #genz #selfcare #quotes #feelings",
+      "text": "remember when a sleepover was the most exciting thing in the world",
+      "due_local": "2026-12-18T01:00:00+01:00"
+    },
+    {
+      "index": null,
+      "story": 23,
+      "image": "images/2026-12-17_1251_story.jpg",
+      "kind": "story",
+      "caption": "what's the best advice you ever got?",
+      "text": "what's the best advice you ever got?",
+      "due_local": "2026-12-18T03:00:00+01:00"
+    }
+  ],
+  "planned_day": "2026-12-17"
 }
