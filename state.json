@@ -493,36 +493,31 @@
       "buffer_id": "6b21f3d011a78920f85cf0be",
       "due": "2026-12-17T02:00:00Z",
       "date": "2026-12-16T02:13+00:00"
+    },
+    {
+      "index": 50,
+      "kind": "post",
+      "buffer_id": "6b23daf22e1d148599499be4",
+      "due": "2026-12-17T17:00:00Z",
+      "date": "2026-12-17T12:52+00:00"
+    },
+    {
+      "index": 51,
+      "kind": "reel",
+      "buffer_id": "6b23daf3e2b8af1fb08fcc85",
+      "due": "2026-12-18T00:00:00Z",
+      "date": "2026-12-17T12:52+00:00"
+    },
+    {
+      "index": null,
+      "kind": "story",
+      "buffer_id": "6b23daf41e8362c51a420f52",
+      "due": "2026-12-18T02:00:00Z",
+      "date": "2026-12-17T12:52+00:00"
     }
   ],
   "carousel_next": 5,
   "story_next": 24,
-  "queue": [
-    {
-      "index": 50,
-      "image": "images/2026-12-17_1251.jpg",
-      "kind": "post",
-      "caption": "what's your version of this? comment below ⬇️\n.\n.\n#funnytweets #selfcare #overthinking #mentalhealth #mood #tweets #genz #relatablequotes #lifequotes #relatablememes",
-      "text": "the version of me in my head is so much more productive than the real one",
-      "due_local": "2026-12-17T18:00:00+01:00"
-    },
-    {
-      "index": 51,
-      "image": "videos/2026-12-17_1251.mp4",
-      "kind": "reel",
-      "caption": "who else? drop a 🫠 in the comments\n.\n.\n#funnytweets #relatabletweets #lifequotes #relatablememes #mood #mentalhealth #genz #selfcare #quotes #feelings",
-      "text": "remember when a sleepover was the most exciting thing in the world",
-      "due_local": "2026-12-18T01:00:00+01:00"
-    },
-    {
-      "index": null,
-      "story": 23,
-      "image": "images/2026-12-17_1251_story.jpg",
-      "kind": "story",
-      "caption": "what's the best advice you ever got?",
-      "text": "what's the best advice you ever got?",
-      "due_local": "2026-12-18T03:00:00+01:00"
-    }
-  ],
+  "queue": [],
   "planned_day": "2026-12-17"
 }
