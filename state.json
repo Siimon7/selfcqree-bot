@@ -514,36 +514,31 @@
       "buffer_id": "6b23daf41e8362c51a420f52",
       "due": "2026-12-18T02:00:00Z",
       "date": "2026-12-17T12:52+00:00"
+    },
+    {
+      "index": 52,
+      "kind": "post",
+      "buffer_id": "6b252793860507697de6ded0",
+      "due": "2026-12-18T17:00:00Z",
+      "date": "2026-12-18T12:31+00:00"
+    },
+    {
+      "index": 53,
+      "kind": "reel",
+      "buffer_id": "6b252794897aab219c5a60af",
+      "due": "2026-12-19T00:00:00Z",
+      "date": "2026-12-18T12:31+00:00"
+    },
+    {
+      "index": null,
+      "kind": "story",
+      "buffer_id": "6b252795170ef80f0f20583d",
+      "due": "2026-12-19T02:00:00Z",
+      "date": "2026-12-18T12:31+00:00"
     }
   ],
   "carousel_next": 5,
   "story_next": 25,
-  "queue": [
-    {
-      "index": 52,
-      "image": "images/2026-12-18_1230.jpg",
-      "kind": "post",
-      "caption": "is it just me or…? tell me in the comments\n.\n.\n#relatable #reminder #relatabletweets #tweets #overthinking #quotes #lifequotes #relatablememes #relatablequotes #mood",
-      "text": "i think about the people i used to talk to every day and now we're strangers",
-      "due_local": "2026-12-18T18:00:00+01:00"
-    },
-    {
-      "index": 53,
-      "image": "videos/2026-12-18_1230.mp4",
-      "kind": "reel",
-      "caption": "agree or disagree? comment 👍 or 👎\n.\n.\n#funnytweets #mood #tweets #relatabletweets #genz #reminder #overthinking #mentalhealth #feelings #relatable",
-      "text": "how am i supposed to \"go to bed early\" when the night is the only time i feel like myself",
-      "due_local": "2026-12-19T01:00:00+01:00"
-    },
-    {
-      "index": null,
-      "story": 24,
-      "image": "images/2026-12-18_1230_story.jpg",
-      "kind": "story",
-      "caption": "how are you really doing?",
-      "text": "how are you really doing?",
-      "due_local": "2026-12-19T03:00:00+01:00"
-    }
-  ],
+  "queue": [],
   "planned_day": "2026-12-18"
 }
