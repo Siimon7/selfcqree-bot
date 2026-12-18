@@ -940,6 +940,47 @@
     G.rrect(ctx, 190, 905, 600, 130, 65, { fill: on ? '#2E9D5F' : '#2A2F3C', lw: 6, seed: 2630 });
     G.text(ctx, 'REQUEST PAYOUT', 490, 972, { ...BG, size: 46, color: on ? CREAM : '#5A6278' });
   }
+  // ---------------- ep17+: grocery bag, bank app on a phone, open fridge ----------------
+  // paper grocery bag (x,y = bottom center) with items peeking out; o.items = ['bread','leaf','bottle','egg'] subset
+  function groceryBag(ctx, x, y, s = 1, o = {}) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.rotate(o.rot || 0);
+    const it = o.items || ['bread', 'leaf', 'bottle'];
+    if (it.includes('bottle')) { G.rrect(ctx, 40, -400, 54, 190, 14, { fill: '#5E7A2E', lw: 5, seed: 2700 }); G.rrect(ctx, 52, -440, 30, 50, 6, { fill: '#C9A23A', lw: 4, seed: 2701 }); G.rrect(ctx, 44, -340, 46, 60, 4, { fill: '#F1E8D2', lw: 3, seed: 2702 }); }
+    if (it.includes('bread')) G.rrect(ctx, -110, -360, 90, 160, 40, { fill: '#D9A35E', lw: 5, seed: 2703, hatch: { color: 'rgba(120,70,20,0.3)', gap: 26, angle: 0.8 } });
+    if (it.includes('leaf')) for (let k = 0; k < 3; k++) G.ellipse(ctx, -10 + k * 22, -330 - k * 18, 26, 60, { fill: '#5FAE5A', lw: 4, seed: 2704 + k });
+    if (it.includes('egg')) G.rrect(ctx, -70, -290, 150, 60, 10, { fill: '#E9DCC0', lw: 4, seed: 2707 });
+    G.poly(ctx, [[-170, 0], [170, 0], [150, -300], [-150, -300]], { fill: '#C49A6C', lw: 6, seed: 2710, step: 30 });
+    G.poly(ctx, [[-150, -300], [150, -300], [140, -270], [-140, -270]], { fill: '#A87E52', lw: 4, seed: 2711, step: 30 });
+    G.line(ctx, [[-60, -150], [60, -150]], { color: 'rgba(80,50,20,0.35)', lw: 4, seed: 2712 });
+    ctx.restore();
+  }
+  // banking app on a phone. o: bal (number), dep (deposit amount shown as a notification), k (0..1 notification slide), title
+  function bankPhone(ctx, t, o = {}) {
+    black(ctx, '#10131C');
+    const fmt = (v) => '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    phone(ctx, 540, 800, 1.35, (c) => {
+      c.fillStyle = '#F4EEE2'; c.fillRect(-205, -430, 410, 860); c.fillStyle = '#2D4A6E'; c.fillRect(-205, -430, 410, 110);
+      G.text(c, o.title || 'MY BANK', 0, -365, { size: 32, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: CREAM });
+      G.text(c, 'CHECKING', 0, -250, { size: 26, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: '#7A6A6A' });
+      G.text(c, fmt(o.bal ?? 0), 0, -180, { size: 64, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: INK, maxW: 380 });
+      for (let j = 0; j < 4; j++) { const yy = -60 + j * 90; G.line(c, [[-175, yy], [lerp(10, 120, (j * 37 % 10) / 10), yy]], { color: 'rgba(40,30,30,0.22)', lw: 8, seed: 2720 + j }); G.line(c, [[110, yy], [175, yy]], { color: 'rgba(40,30,30,0.22)', lw: 8, seed: 2725 + j }); }
+      if (o.dep !== undefined) { const kk = clamp(o.k ?? 1), yy = lerp(-560, -300, ease.outCubic ? ease.outCubic(kk) : kk);
+        G.rrect(c, -190, yy - 70, 380, 150, 24, { fill: '#1E2A22', lw: 5, seed: 2730 });
+        G.text(c, 'DEPOSIT', -160, yy - 25, { size: 24, baseline: 'middle', fam: 'Bungee', weight: 400, color: '#9AA3B8' });
+        G.text(c, '+' + fmt(o.dep), -160, yy + 30, { size: 46, baseline: 'middle', fam: 'Bungee', weight: 400, color: GRN }); }
+    });
+  }
+  // an open fridge, almost empty: mustard + one lemon (o.full = stocked shelves)
+  function fridge(ctx, t, o = {}) {
+    black(ctx, '#151A24');
+    G.rrect(ctx, 200, 260, 640, 1060, 30, { fill: '#DDE3E8', lw: 7, seed: 2740 });
+    G.rrect(ctx, 240, 300, 560, 980, 16, { fill: '#F4F8FA', lw: 5, seed: 2741 });
+    ctx.save(); ctx.globalCompositeOperation = 'screen'; const g = ctx.createRadialGradient(520, 340, 20, 520, 600, 700); g.addColorStop(0, 'rgba(255,250,220,0.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
+    for (let k = 0; k < 3; k++) G.line(ctx, [[250, 560 + k * 250], [790, 560 + k * 250]], { color: '#AAB6C0', lw: 7, seed: 2742 + k });
+    G.rrect(ctx, 330, 670, 60, 140, 10, { fill: '#E8C22A', lw: 5, seed: 2746 }); G.rrect(ctx, 342, 630, 36, 44, 6, { fill: '#C23A2A', lw: 4, seed: 2747 });
+    G.ellipse(ctx, 620, 1030, 54, 42, { fill: '#F2E04A', lw: 5, seed: 2748 });
+    if (o.full) { for (let k = 0; k < 4; k++) G.rrect(ctx, 440 + k * 80, 440, 60, 110, 8, { fill: ['#E9DCC0', '#B5703C', '#5FAE5A', '#F4EEE2'][k], lw: 4, seed: 2750 + k }); G.rrect(ctx, 450, 740, 200, 60, 10, { fill: '#E9DCC0', lw: 4, seed: 2755 }); G.rrect(ctx, 300, 960, 180, 60, 10, { fill: '#D9A35E', lw: 4, seed: 2756 }); }
+  }
   const run = (SEQ, ep) => {
     const S = globalThis.SCORE;
     const shots = S.SHOTS.filter((x) => !x.end);
@@ -965,5 +1006,6 @@
     trailChart, parkingLot, weekBars,
     econCalendar, newsPrint, D_CPI, CPI_I,
     ecg, hospital, bedFront, envelope, soupPot,
-    letter, orderEntry, payoutPanel };
+    letter, orderEntry, payoutPanel,
+    groceryBag, bankPhone, fridge };
 })();
