@@ -9,8 +9,8 @@
 
   const PJ = { baseline: 'middle', fam: 'Permanent Marker', weight: 400 };
   const journal = (ctx, rows, o = {}) => {
-    black(ctx, '#2A2118'); N.notebook(ctx, 520, 820, 1.05, o.title || 'JOURNAL');
-    rows.forEach(([l, r, c, lc], i) => { const yy = (o.top || 600) + i * (o.gap || 110); G.text(ctx, l, 260, yy, { ...PJ, size: o.size || 46, color: lc || INK, maxW: r ? 400 : 560 }); if (r) G.text(ctx, r, 790, yy, { ...PJ, size: o.size || 46, align: 'right', color: c }); });
+    black(ctx, '#2A2118'); N.notebook(ctx, 520, 750, 0.95, o.title || 'JOURNAL');
+    rows.forEach(([l, r, c, lc], i) => { const yy = (o.top || 600) - 60 + i * (o.gap || 100); G.text(ctx, l, 260, yy, { ...PJ, size: o.size || 46, color: lc || INK, maxW: r ? 400 : 560 }); if (r) G.text(ctx, r, 790, yy, { ...PJ, size: o.size || 46, align: 'right', color: c }); });
   };
   // warehouse two-shot: someone (right) and Leo (left)
   const shop = (ctx, t, who, rMood, leoMood, o = {}) => {
