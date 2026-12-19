@@ -535,36 +535,31 @@
       "buffer_id": "6b252795170ef80f0f20583d",
       "due": "2026-12-19T02:00:00Z",
       "date": "2026-12-18T12:31+00:00"
+    },
+    {
+      "index": 54,
+      "kind": "post",
+      "buffer_id": "6b267042d0c4ec9f2a59ece4",
+      "due": "2026-12-19T17:00:00Z",
+      "date": "2026-12-19T11:53+00:00"
+    },
+    {
+      "index": 55,
+      "kind": "reel",
+      "buffer_id": "6b267043a35e6e409dbfcf33",
+      "due": "2026-12-20T00:00:00Z",
+      "date": "2026-12-19T11:53+00:00"
+    },
+    {
+      "index": null,
+      "kind": "story",
+      "buffer_id": "6b267043b69b913abbc2d8a1",
+      "due": "2026-12-20T02:00:00Z",
+      "date": "2026-12-19T11:53+00:00"
     }
   ],
   "carousel_next": 5,
   "story_next": 26,
-  "queue": [
-    {
-      "index": 54,
-      "image": "images/2026-12-19_1152.jpg",
-      "kind": "post",
-      "caption": "tag the friend who does this 😭\n.\n.\n#tweets #relatabletweets #selfcare #lifequotes #reminder #quotes #mood #mentalhealth #relatablememes #genz",
-      "text": "being called pretty by a stranger keeps me going for like a month",
-      "due_local": "2026-12-19T18:00:00+01:00"
-    },
-    {
-      "index": 55,
-      "image": "videos/2026-12-19_1152.mp4",
-      "kind": "reel",
-      "caption": "rate how relatable this is from 1 to 10 👇\n.\n.\n#mood #relatablememes #reminder #selfcare #relatablequotes #funnytweets #genz #mentalhealth #feelings #overthinking",
-      "text": "my favorite hobby is planning hobbies i'll never start",
-      "due_local": "2026-12-20T01:00:00+01:00"
-    },
-    {
-      "index": null,
-      "story": 25,
-      "image": "images/2026-12-19_1153_story.jpg",
-      "kind": "story",
-      "caption": "do you reread your texts after sending them?",
-      "text": "do you reread your texts after sending them?",
-      "due_local": "2026-12-20T03:00:00+01:00"
-    }
-  ],
+  "queue": [],
   "planned_day": "2026-12-19"
 }
