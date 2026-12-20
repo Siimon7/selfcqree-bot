@@ -556,46 +556,31 @@
       "buffer_id": "6b267043b69b913abbc2d8a1",
       "due": "2026-12-20T02:00:00Z",
       "date": "2026-12-19T11:53+00:00"
+    },
+    {
+      "index": null,
+      "kind": "carousel",
+      "buffer_id": "6b27c301425e7504c4a101bf",
+      "due": "2026-12-20T17:00:00Z",
+      "date": "2026-12-20T11:58+00:00"
+    },
+    {
+      "index": 56,
+      "kind": "reel",
+      "buffer_id": "6b27c302cdca2b4c2a7ff19c",
+      "due": "2026-12-21T00:00:00Z",
+      "date": "2026-12-20T11:58+00:00"
+    },
+    {
+      "index": null,
+      "kind": "story",
+      "buffer_id": "6b27c3038853afb10b2bcd05",
+      "due": "2026-12-21T02:00:00Z",
+      "date": "2026-12-20T11:58+00:00"
     }
   ],
   "carousel_next": 6,
   "story_next": 27,
-  "queue": [
-    {
-      "index": null,
-      "carousel": 5,
-      "image": "images/2026-12-20_1158_c_0.jpg",
-      "images": [
-        "images/2026-12-20_1158_c_0.jpg",
-        "images/2026-12-20_1158_c_1.jpg",
-        "images/2026-12-20_1158_c_2.jpg",
-        "images/2026-12-20_1158_c_3.jpg",
-        "images/2026-12-20_1158_c_4.jpg",
-        "images/2026-12-20_1158_c_5.jpg",
-        "images/2026-12-20_1158_c_9.jpg"
-      ],
-      "kind": "carousel",
-      "caption": "tag the friend who's all of these ♡\n.\n.\n#tweets #genz #quotes #relatabletweets #funnytweets #feelings #selfcare #overthinking #reminder #lifequotes",
-      "text": "green flags in a friend",
-      "due_local": "2026-12-20T18:00:00+01:00"
-    },
-    {
-      "index": 56,
-      "image": "videos/2026-12-20_1158.mp4",
-      "kind": "reel",
-      "caption": "send this to someone who needs it, then tell me who 💌\n.\n.\n#relatable #tweets #mentalhealth #relatabletweets #selfcare #reminder #quotes #mood #lifequotes #relatablememes",
-      "text": "it's so weird how you can be surrounded by people and still feel alone",
-      "due_local": "2026-12-21T01:00:00+01:00"
-    },
-    {
-      "index": null,
-      "story": 26,
-      "image": "images/2026-12-20_1158_story.jpg",
-      "kind": "story",
-      "caption": "what would make tomorrow a good day?",
-      "text": "what would make tomorrow a good day?",
-      "due_local": "2026-12-21T03:00:00+01:00"
-    }
-  ],
+  "queue": [],
   "planned_day": "2026-12-20"
 }
