@@ -981,6 +981,36 @@
     G.ellipse(ctx, 620, 1030, 54, 42, { fill: '#F2E04A', lw: 5, seed: 2748 });
     if (o.full) { for (let k = 0; k < 4; k++) G.rrect(ctx, 440 + k * 80, 440, 60, 110, 8, { fill: ['#E9DCC0', '#B5703C', '#5FAE5A', '#F4EEE2'][k], lw: 4, seed: 2750 + k }); G.rrect(ctx, 450, 740, 200, 60, 10, { fill: '#E9DCC0', lw: 4, seed: 2755 }); G.rrect(ctx, 300, 960, 180, 60, 10, { fill: '#D9A35E', lw: 4, seed: 2756 }); }
   }
+  // ---------------- ep18+: credit card, money ledger ----------------
+  // a credit card (x,y = center), o.rot, o.name
+  function creditCard(ctx, x, y, s = 1, o = {}) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(o.rot ?? -0.08); ctx.scale(s, s);
+    G.rrect(ctx, -170, -105, 340, 210, 18, { fill: o.col || '#C9A23A', lw: 6, seed: 2800 });
+    G.rrect(ctx, -170, -62, 340, 34, 0, { fill: INK, lw: 0, seed: 2801 });
+    G.rrect(ctx, -130, 0, 64, 46, 8, { fill: '#E8D9A0', lw: 4, seed: 2802 });
+    G.text(ctx, '**** 4417', 40, 70, { size: 28, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: INK });
+    if (o.name) G.text(ctx, o.name, 60, 24, { size: 26, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: INK });
+    ctx.restore();
+  }
+  // money ledger on paper: rows = [[label, amount(number), note?]], k = rows revealed 0..1, o.title, o.total (draws a sum line)
+  function ledger(ctx, t, rows, k = 1, o = {}) {
+    black(ctx, o.bg || '#16130F');
+    ctx.save(); ctx.translate(500, 800); ctx.rotate(-0.015);
+    G.rrect(ctx, -420, -520, 840, 1040, 10, { fill: '#F4EEE2', lw: 7, seed: 2810 });
+    for (let q = 0; q < 16; q++) G.line(ctx, [[-380, -380 + q * 60], [380, -380 + q * 60]], { color: 'rgba(80,120,200,0.28)', lw: 2, seed: 2811 + q });
+    const PM = { baseline: 'middle', fam: 'Permanent Marker', weight: 400 };
+    G.text(ctx, o.title || 'THE WHOLE LEDGER', 0, -450, { ...PM, size: 62, align: 'center', color: INK });
+    const m = Math.ceil(rows.length * clamp(k) - 0.001), gap = o.gap || 104;
+    rows.slice(0, m).forEach(([l, v, note], i) => { const yy = -320 + i * gap;
+      G.text(ctx, l, -370, yy, { ...PM, size: 44, color: INK, maxW: 470 });
+      G.text(ctx, (v < 0 ? '-$' : '+$') + Math.abs(v).toLocaleString('en-US'), 370, yy, { ...PM, size: 48, align: 'right', color: v < 0 ? '#B0283A' : '#1E7A44' });
+      if (note) G.text(ctx, note, -370, yy + 42, { ...PM, size: 28, color: '#6A6A80', maxW: 600 }); });
+    if (o.total && m >= rows.length) { const tot = rows.reduce((a, r) => a + r[1], 0), yy = -320 + rows.length * gap;
+      G.line(ctx, [[-380, yy - 40], [380, yy - 40]], { color: INK, lw: 6, seed: 2830 });
+      G.text(ctx, 'TOTAL', -370, yy + 10, { ...PM, size: 54, color: INK });
+      G.text(ctx, (tot < 0 ? '-$' : '+$') + Math.abs(tot).toLocaleString('en-US'), 370, yy + 10, { ...PM, size: 64, align: 'right', color: tot < 0 ? '#B0283A' : '#1E7A44' }); }
+    ctx.restore();
+  }
   const run = (SEQ, ep) => {
     const S = globalThis.SCORE;
     const shots = S.SHOTS.filter((x) => !x.end);
@@ -1007,5 +1037,6 @@
     econCalendar, newsPrint, D_CPI, CPI_I,
     ecg, hospital, bedFront, envelope, soupPot,
     letter, orderEntry, payoutPanel,
-    groceryBag, bankPhone, fridge };
+    groceryBag, bankPhone, fridge,
+    creditCard, ledger };
 })();
