@@ -265,15 +265,26 @@
   const C = (k) => (s) => ({ zoom: lerp(k[0], k[1], ease.inOutQuad(s.u)), x: k[2] || 0, y: k[3] || 0 });
   const shake = (amp, dt, n = 4) => (s) => Shots.shake(amp, s.t0 + dt, n)(s);
   const desk = (ctx, t, mood, gesture, lap, clock) => { kitchen(ctx, t, { clock }); P(ctx, 'leo', 380, 1130, { s: 1.5, pose: 'sit', mood, gesture, look: 0.6, lookY: 0.3 }); table(ctx); laptop(ctx, t, 760, 1060, lap); };
-  const endCard = (ep, next) => (ctx, t, s) => {
+  // end card. nextQ (optional, since ep 20) = the cliffhanger question as a teaser for tomorrow's episode
+  const wrapLines = (ctx, text, size, maxW, fam = 'Bungee') => { ctx.font = G.font(size, fam, 400); const out = []; let cur = '';
+    for (const w of String(text).split(/\s+/)) { const tt = cur ? cur + ' ' + w : w; if (ctx.measureText(tt).width > maxW && cur) { out.push(cur); cur = w; } else cur = tt; } if (cur) out.push(cur); return out; };
+  const endCard = (ep, next, nextQ, label) => (ctx, t, s) => {
     black(ctx);
-    const k = ease.outBack(clamp(s.dt / 0.4), 2);
-    ctx.save(); ctx.translate(490, 520); ctx.scale(k, k);
+    const k = ease.outBack(clamp(s.dt / 0.4), 2), top = nextQ ? 330 : 520;
+    ctx.save(); ctx.translate(490, top); ctx.scale(k * (nextQ ? 0.72 : 1), k * (nextQ ? 0.72 : 1));
     G.text(ctx, 'NOBODY', 0, -80, { size: 120, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: CREAM, stroke: INK, strokeW: 12 });
     G.text(ctx, 'BELIEVED ME', 0, 50, { size: 96, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: RED, stroke: INK, strokeW: 12 });
     ctx.restore();
+    if (nextQ && s.dt > 0.35) {
+      const kk = ease.outCubic(clamp((s.dt - 0.35) / 0.4));
+      ctx.save(); ctx.globalAlpha = kk;
+      G.text(ctx, label || `NEXT · EP. ${next} · TOMORROW`, 490, 500, { size: 38, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: GOLD });
+      const L = wrapLines(ctx, nextQ, 50, 800);
+      L.slice(0, 3).forEach((ln, q) => G.text(ctx, ln, 490, 590 + q * 66, { size: 50, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: CREAM, stroke: INK, strokeW: 8 }));
+      ctx.restore();
+    }
     if (s.dt > 0.6) {
-      G.text(ctx, ep >= 30 ? `EPISODE ${ep} · END OF SEASON 1` : `EPISODE ${ep} · FOLLOW FOR EP. ${next}`, 490, 720, { size: 40, align: 'center', fam: 'Bungee', weight: 400, color: GOLD });
+      if (!nextQ) G.text(ctx, ep >= 30 ? `EPISODE ${ep} · END OF SEASON 1` : `EPISODE ${ep} · FOLLOW FOR EP. ${next}`, 490, 720, { size: 40, align: 'center', fam: 'Bungee', weight: 400, color: GOLD });
       G.rrect(ctx, 150, 880, 680, 330, 28, { fill: '#15121C', lw: 6, stroke: GOLD, seed: 990 });
       G.text(ctx, 'WANT TO TRY A CHALLENGE?', 490, 935, { size: 34, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: CREAM });
       G.text(ctx, 'TOPSTEP CODE', 490, 995, { size: 36, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: '#9AA3B8' });
@@ -1047,12 +1058,13 @@
     if (m.kind === 'win' && shown >= n) { const hy = Y(data[n - 1].c); ctx.fillStyle = 'rgba(63,217,138,0.16)'; ctx.fillRect(ex, hy, 1000 - ex, ey - hy); tag('+' + m.up + ' PTS', 990, hy - 30, GRN, 'right'); }
     if (o.ask) { const a = clamp(o.ask); ctx.save(); ctx.globalAlpha = a; tag('?', X(m.minI), Y(m.low) + 120, GOLD, 'center', 150); ctx.restore(); }
   }
-  const run = (SEQ, ep) => {
+  // run(SEQ, ep, { next: 'cliffhanger question for the end card' })  (the option is new; old films still work)
+  const run = (SEQ, ep, o = {}) => {
     const S = globalThis.SCORE;
     const shots = S.SHOTS.filter((x) => !x.end);
     if (SEQ.length !== shots.length) console.warn('shot count mismatch', SEQ.length, shots.length);
     const SH = shots.map((x, k) => ({ ...(SEQ[k] || SEQ[SEQ.length - 1]), at: x.t }));
-    SH.push({ at: S.END, in: 'fade', cam: null, draw: endCard(ep, ep + 1) });
+    SH.push({ at: S.END, in: 'fade', cam: null, draw: endCard(ep, ep + 1, ep >= 30 ? null : o.next, o.label) });
     const film = Shots.film(SH);
     Studio.film({ post: { vignette: 0.45, grain: 0.06, paper: 0.25 }, fadeOut: 0.6,
       draw(ctx, t) { G.t = t; film(ctx, t); if (t < S.END) Subs.draw(ctx, t, S.SUBS, { style: 'pop', size: 60, y: CAPY, maxW: 860, highlight: GOLD }); } });

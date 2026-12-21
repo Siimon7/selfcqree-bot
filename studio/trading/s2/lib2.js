@@ -334,30 +334,13 @@
     grade(ctx, o.mood || 'dark');
   }
   // ---- end card (season 2) + runner ----
-  const endCard2 = (season, ep, last) => (ctx, t, s) => {
-    const { black } = N; black(ctx, '#0B0A10');
-    const k = ease.outBack(clamp(s.dt / 0.4), 2);
-    ctx.save(); ctx.translate(490, 520); ctx.scale(k, k);
-    G.text(ctx, 'NOBODY', 0, -80, { size: 120, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: CREAM, stroke: INK, strokeW: 12 });
-    G.text(ctx, 'BELIEVED ME', 0, 50, { size: 96, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: RED, stroke: INK, strokeW: 12 });
-    ctx.restore();
-    if (s.dt > 0.6) {
-      G.text(ctx, last ? `SEASON ${season} · EPISODE ${ep} · THE END` : `SEASON ${season} · EP. ${ep} · FOLLOW FOR EP. ${ep + 1}`, 490, 720, { size: 36, align: 'center', fam: 'Bungee', weight: 400, color: GOLD });
-      G.rrect(ctx, 150, 880, 680, 330, 28, { fill: '#15121C', lw: 6, stroke: GOLD, seed: 990 });
-      G.text(ctx, 'WANT TO TRY A CHALLENGE?', 490, 935, { size: 34, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: CREAM });
-      G.text(ctx, 'TOPSTEP CODE', 490, 995, { size: 36, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: '#9AA3B8' });
-      G.text(ctx, 'SIIMKE', 490, 1075, { size: 104, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: GOLD, stroke: INK, strokeW: 10 });
-      G.text(ctx, 'discount on your first account · referral code', 490, 1160, { size: 28, align: 'center', baseline: 'middle', fam: 'Inter', weight: 600, color: '#C9C2D6' });
-      G.text(ctx, 'Fictional story. Not financial advice.', 490, 1460, { size: 34, align: 'center', fam: 'Inter', weight: 600, color: '#9AA3B8' });
-      G.text(ctx, 'Trading involves substantial risk of loss.', 490, 1505, { size: 34, align: 'center', fam: 'Inter', weight: 600, color: '#9AA3B8' });
-    }
-  };
+  const endCard2 = (season, ep, last, nextQ) => (ctx, t, s) => N.endCard(ep, ep + 1, last ? null : nextQ, `NEXT · S${season} EP. ${ep + 1} · TOMORROW`)(ctx, t, s);
   // run2(SEQ, { season, ep, last }) ; without ep: no end card (test clips)
-  const run2 = (SEQ, { post = { vignette: 0.5, grain: 0.07, paper: 0.12, bloom: 0.16 }, season = 2, ep, last = false } = {}) => {
+  const run2 = (SEQ, { post = { vignette: 0.5, grain: 0.07, paper: 0.12, bloom: 0.16 }, season = 2, ep, last = false, next } = {}) => {
     const S = SC(), shots = S.SHOTS.filter((x) => !x.end);
     if (SEQ.length !== shots.length) console.warn('shot count mismatch', SEQ.length, shots.length);
     const SH = shots.map((x, k) => ({ ...(SEQ[k] || SEQ[SEQ.length - 1]), at: x.t }));
-    if (ep) SH.push({ at: S.END, in: 'fade', cam: null, draw: endCard2(season, ep, last) });
+    if (ep) SH.push({ at: S.END, in: 'fade', cam: null, draw: endCard2(season, ep, last, next) });
     const film = Shots.film(SH);
     globalThis.Studio.film({ post, fadeOut: 0.5, draw(ctx, t) { G.t = t; film(ctx, t); globalThis.Subs.draw(ctx, t, S.SUBS, { style: 'pop', size: 60, y: N.CAPY, maxW: 860, highlight: GOLD }); } });
   };

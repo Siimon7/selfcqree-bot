@@ -74,11 +74,18 @@ Keep the facts from EPISODES.md consistent (Leo funded, 3 micros $60/stop, max-l
 Do NOT make Ep 31. The daily run must stop after Ep 30 is posted and tell Simon (in Slovenian) that season 1 is finished and a new series needs a decision.
 
 ## Story style (what makes it addictive)
-- Cold open in the first 2 seconds: a number, a shock, a question (e.g. "-$2,000,000." / "Day six. I broke rule two.").
+- Cold open in the first 2 seconds: a number, a shock, a question (e.g. "-$2,000,000." / "Day six. I broke rule two."),
+  shown as BIG on-screen text from frame 1 (no title card covers it any more; tools/cover.py only adds a small top banner).
+- **Every episode must work for someone who never saw the series** (most Instagram viewers are new): within the first ~8 s,
+  one short line says who Leo is or what's at stake (vary it: "I blew four prop accounts in eleven days. A sixty-year-old
+  forklift driver is teaching me why." / "I'm Leo. Night shift, a notebook, and one rule I keep breaking."). Name people with a role
+  the first time ("Okafor, the old forklift driver", "Marco, my best friend").
 - One clear lesson per episode, shown on screen (chart, notebook, numbers), never a lecture.
 - Every 10-15 s something changes: a stamp, a counter, a chart moving, a cut to another place.
 - Dialogue lines are short; Okafor speaks in questions; Leo narrates in first person, past tense.
-- End with an open question / reveal that the next episode answers.
+- End with an open question / reveal that the next episode answers. The last line is the cliffhanger, the last shot holds it
+  (stamp/zoom), and the end card repeats it as a teaser: `run(SEQ, N, { next: "<the question, max ~60 characters>" })`
+  (draws "NEXT · EP. N+1 · TOMORROW" + the question above the referral box).
 
 ## Daily production runbook (for the scheduled Claude run)
 Work in a clone of this repo (`studio/trading`). N = next episode number = last row of EPISODES.md + 1. If N > 30, STOP: season 1 is finished (see "After Ep 30"); make nothing and report to Simon.
@@ -101,7 +108,7 @@ Work in a clone of this repo (`studio/trading`). N = next episode number = last 
    `episodes/epNN/vo/words.json`; make_score then pops every subtitle word when it is actually spoken and splits captions into
    short phrases (2-7 words). Without it, make_score falls back to an audio-energy estimate (OK, less exact).
 3. **Picture.** Write `episodes/epNN/film.js` like `episodes/ep01/film_reference.js` but using `globalThis.NBM`
-   (see lib.js): one `add(draw, {in, cam})` per line IN ORDER, then `run(SEQ, N)`. Reuse places/charts/overlays;
+   (see lib.js): one `add(draw, {in, cam})` per line IN ORDER, then `run(SEQ, N, { next: "<cliffhanger question>" })`. Reuse places/charts/overlays;
    add new reusable helpers to lib.js if needed. Faces/text must stay inside the safe area (y 220-1500).
 4. **Check stills:** `bash tools/build.sh N stills` and LOOK at /tmp/nbm-epNN/out/stills/*.png
    (faces hidden? text overlapping? something unreadable?). Fix and repeat.
@@ -110,13 +117,26 @@ Work in a clone of this repo (`studio/trading`). N = next episode number = last 
 6. **Queue + post:** append to `series/queue.json`:
    `{"file":"series/trading/epNN.mp4","title":"NOBODY BELIEVED ME Ep. N – <Title>","hook":..., "question":...,
    "caption":CAPTION,"description":CAPTION}` where CAPTION =
-   "<hook>\n\nNOBODY BELIEVED ME – Episode N\n<question> 👇\nFollow for Episode N+1.\n\nWant to try a challenge yourself? My Topstep referral code SIIMKE gives a discount on your first account (standard referral discount 15%; current promos can change it). I may receive a reward if you use it.\n\nFictional story. Not financial advice. Trading involves substantial risk of loss.\n.\n.\n#daytrading #trading #propfirm #futures #tradingpsychology #storytime #animation"
+   "<hook>\n\nNOBODY BELIEVED ME – Episode N\n<question> 👇\nFollow for Episode N+1.\n<send line>\n\nWant to try a challenge yourself? My Topstep referral code SIIMKE gives a discount on your first account (standard referral discount 15%; current promos can change it). I may receive a reward if you use it.\n\nFictional story. Not financial advice. Trading involves substantial risk of loss.\n.\n.\n#daytrading #tradingpsychology #futures #storytime #animation"
    Ep 30 only: in CAPTION replace "<question> 👇\nFollow for Episode N+1." with "The end of season 1. Thank you for watching."
    Commit (episode folder, lib.js changes, video, queue, EPISODES.md row) and push, then post it right away:
    `gh api -X POST repos/Siimon7/selfcqree-bot/actions/workflows/series.yml/dispatches -f ref=main -f 'inputs[index]=<queue index>'`
    and check the run log says "Instagram redinkepisodes: ..." and "YouTube ...". If YouTube fails, report why.
 7. **Log** a row in EPISODES.md: number, title, date, 2-line summary, the hook for next episode.
-8. Housekeeping: delete `series/trading/epNN.mp4` files older than 7 days (Buffer already has them).
+   <send line> = one line that makes people share it (sends count a lot for reach to non-followers), specific to the episode,
+   e.g. "Send this to the friend who trades without a stop." / "Send this to someone who thinks one good trade means skill."
+   Hashtags: MAX 5 (Instagram's limit since Dec 2025); keep the five in the template.
+6b. **Daily clip (Instagram only, since 2026-12-22; do this BEFORE the commit in step 6):** pick 25-50 s of consecutive lines that work ALONE (a clear moment, one
+   lesson, ends on tension; the first line must hook a stranger) and cut it:
+   `python3 tools/clip.py episodes/epNN FIRST LAST ../../series/trading/epNN.mp4 ../../series/trading/epNNclip.mp4 "EP. N"`
+   (FIRST/LAST = 0-based line numbers; it adds a small banner and a 3 s "FULL EPISODE ON MY PROFILE" card). Append it to
+   queue.json RIGHT AFTER the episode entry: `{"file":"series/trading/epNNclip.mp4","title":"NOBODY BELIEVED ME Ep. N – <Title> (clip)",
+   "only":"instagram","caption":CLIPCAPTION,"description":CLIPCAPTION}` with CLIPCAPTION = "<one-line hook for strangers>\n\n
+   Full Episode N is on my profile 👆 New episode every day.\n<send line>\n\nFictional story. Not financial advice. Trading involves
+   substantial risk of loss.\n.\n.\n#daytrading #tradingpsychology #futures #storytime #animation". Commit it with the episode.
+   Do NOT dispatch the clip: dispatch only the episode's index; the evening scheduled run of series.yml (cron, ~18-21 UTC) posts
+   the next unposted entry, which is the clip, so it goes out hours after the episode.
+8. Housekeeping: delete `series/trading/epNN.mp4` and `epNNclip.mp4` files older than 7 days (Buffer already has them).
 
 ## Season 2 production (new look) — tools ready, story to be decided with Simon
 Simon (2026-12-21): there will be a season 2, with better illustration and animation. The toolkit is built and tested
@@ -139,6 +159,6 @@ envelope from the vo wavs), `s2/ambience.py` (location sound), `s2/build2.sh` (b
    Plain full-screen graphics (bigText, rules, journal, ledger, plBars...) still work as in season 1 (no parallax flag needed for those shots).
    Acting: `talk: true` on the speaker (lip-sync + nods/brow lifts on stressed words), `listen: true` on the listener (looks, nods a beat later),
    `since: s.t0 + X` on anyone whose gesture/pose changes at X inside a shot (settles with a squash and a blink instead of snapping).
-   Keep subtitles readable: nothing important below screen y ~1250. Titles: `chip(ctx, text, t, t0)`. End: `M.run2(SEQ, { season: 2, ep: N })`.
+   Keep subtitles readable: nothing important below screen y ~1250. Titles: `chip(ctx, text, t, t0)`. End: `M.run2(SEQ, { season: 2, ep: N, next: '<cliffhanger question>' })`.
 3. Build: stills `bash s2/build2.sh s2/episodes/epNN N stills 5 30 60 ...` and LOOK; video `SEASON=2 TITLE="..." bash s2/build2.sh s2/episodes/epNN N`
    (about 2x slower than season 1, ~30-35 min: run in the background). Queue title: "NOBODY BELIEVED ME S2 Ep. N – <Title>".
