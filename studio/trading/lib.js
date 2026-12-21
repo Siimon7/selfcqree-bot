@@ -15,6 +15,7 @@
     okafor: { outfit: 'tee', shirt: '#4E5A4A', bottoms: 'pants', shorts: '#2F2B28', skin: '#6E4A33', hair: '#D8D4CC', hairStyle: 'buzz', facialHair: 'beard', build: 'broad', glasses: 'square' },
     guru: { outfit: 'shirt', shirt: '#F4EEE2', collar: '#F4EEE2', bottoms: 'pants', shorts: '#C9B48A', skin: '#E9C2A0', hair: '#E2C07A', hairStyle: 'quiff', glasses: 'sun' },
     clerk: { outfit: 'suit', robe: '#D8B23A', trim: '#2A2218', shirt: '#F4EEE2', skin: '#E9C2A0', hair: '#6A4A2A', hairStyle: 'short' },
+    rival: { outfit: 'suit', robe: '#2E3440', trim: '#C9A84A', shirt: '#F4EEE2', skin: '#E9C2A0', hair: '#B8B8C0', hairStyle: 'short' },
     okaforYoung: { outfit: 'suit', robe: '#5A4A3A', trim: '#E8DCC0', shirt: '#F4EEE2', skin: '#6E4A33', hair: '#1C1715', hairStyle: 'short' },
   };
   globalThis.CAST = CAST;
@@ -309,7 +310,7 @@
     G.rrect(ctx, -440, -560, 880, 1120, 12, { fill: '#F4EEE2', lw: 7, seed: 1150 });
     for (let k = 0; k < 18; k++) G.line(ctx, [[-400, -420 + k * 56], [400, -420 + k * 56]], { color: 'rgba(80,120,200,0.3)', lw: 2, seed: 1151 + k });
     G.line(ctx, [[-320, -540], [-320, 540]], { color: 'rgba(220,60,60,0.45)', lw: 3, seed: 1170 });
-    G.text(ctx, 'MY RULES', 0, -480, { size: 74, align: 'center', baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: INK });
+    G.text(ctx, o.title || 'MY RULES', 0, -480, { size: 74, align: 'center', baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: INK });
     const L = o.lines || ['1. STOP LOSS ON EVERY TRADE', '   (set BEFORE I click buy)', '2. MAX 2 TRADES A DAY', '3. MAX DAILY LOSS: $200', '   (then I stop. no "one more")'];
     const show = o.show ?? L.length, wr = o.write ?? 1, GAP = o.gap || 112;
     L.forEach((ln, i) => {
@@ -1011,6 +1012,41 @@
       G.text(ctx, (tot < 0 ? '-$' : '+$') + Math.abs(tot).toLocaleString('en-US'), 370, yy + 10, { ...PM, size: 64, align: 'right', color: tot < 0 ? '#B0283A' : '#1E7A44' }); }
     ctx.restore();
   }
+
+  // ---------------- ep19+: a long with NO stop (adverse excursion) ----------------
+  // kind 'win': goes against by `dd` points, then runs `up` points his way. kind 'lose': keeps falling to -`dd` points.
+  function mkNoStop(seed, kind, o = {}) {
+    const E = kind === 'win' ? 0.55 : 0.74, PT = 0.004, entryI = 11, n = 44, dd = o.dd ?? (kind === 'win' ? 60 : 140), up = o.up ?? 95;
+    const P = kind === 'win' ? [[0, E + 0.06], [0.25, E], [0.5, E - dd * PT], [0.6, E - dd * PT * 0.7], [1, E + up * PT]]
+      : [[0, E + 0.06], [0.25, E], [0.42, E - 60 * PT], [0.5, E - 45 * PT], [0.66, E - 90 * PT], [0.74, E - 75 * PT], [1, E - dd * PT]];
+    const d = pathData(seed, n, kp(P), 0.02);
+    d[entryI].c = E; for (let i = 1; i < n; i++) d[i].o = d[i - 1].c;
+    for (const x of d) { x.h = Math.max(x.h, x.o, x.c); x.l = Math.min(x.l, x.o, x.c); }
+    let minI = entryI + 1; for (let i = entryI + 1; i < n; i++) if (d[i].l < d[minI].l) minI = i;
+    const low = kind === 'win' ? E - dd * PT : E - dd * PT;
+    if (kind === 'win') { for (let i = entryI + 1; i < n; i++) d[i].l = Math.max(d[i].l, low); d[minI].l = low; const last = d[n - 1]; last.c = E + up * PT; for (let i = entryI + 1; i < n; i++) d[i].h = Math.min(d[i].h, last.c); last.h = last.c; }
+    else { for (let i = entryI + 1; i < n; i++) d[i].l = Math.max(d[i].l, low); const last = d[n - 1]; last.c = low; last.l = low; minI = n - 1; }
+    return { d, E, PT, entryI, minI, low, kind, dd, up, n };
+  }
+  const NS_WIN = mkNoStop(1901, 'win'), NS_LOSE = mkNoStop(1902, 'lose');
+  // o: m, k (progress 0..1), title, usd ($ per point), marks [pts...] drawn as levels once reached, ask (big '?' where a stop would be), band
+  function noStopScreen(ctx, t, o) {
+    const m = o.m || NS_WIN, data = m.d, n = m.n, k = clamp(o.k ?? 1), shown = Math.max(1, Math.floor(n * k)), usd = o.usd ?? 20;
+    const cur = data[Math.min(n, shown) - 1].c, pnl = shown > m.entryI ? Math.round((cur - m.E) / m.PT) * usd : undefined;
+    screen(ctx, t, { data, upto: k, title: o.title || '', titleCol: o.titleCol || GOLD, pnl: o.pnl === false ? undefined : typeof o.pnl === 'number' ? o.pnl : pnl });
+    const X = (i) => 80 + i * (920 / n) + 920 / n / 2, Y = (v) => 340 + 760 * (1 - v);
+    const tag = (txt, x, y, col, al = 'center', sz = 30) => G.text(ctx, txt, x, y, { size: sz, align: al, baseline: 'middle', fam: 'Bungee', weight: 400, color: col, stroke: INK, strokeW: 6 });
+    if (shown <= m.entryI) return;
+    const ex = X(m.entryI), ey = Y(m.E);
+    ctx.setLineDash([16, 10]); ctx.strokeStyle = CREAM; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(1000, ey); ctx.stroke(); ctx.setLineDash([]);
+    G.ellipse(ctx, ex, ey, 18, 18, { fill: GRN, lw: 4, seed: 1910 }); tag('LONG', ex, ey - 52, CREAM);
+    tag(o.noStop === false ? '' : 'STOP: NONE', 990, ey - 26, RED, 'right');
+    let lo = m.E; for (let i = m.entryI + 1; i < shown; i++) lo = Math.min(lo, data[i].l);
+    if (o.band !== false && lo < m.E - 0.01) { ctx.fillStyle = 'rgba(255,77,94,0.16)'; ctx.fillRect(ex, ey, 1000 - ex, Y(lo) - ey); const pts = Math.round((m.E - lo) / m.PT); if (!o.marks) tag('-' + pts + ' PTS', 990, Y(lo) + 30, RED, 'right'); }
+    if (o.marks) o.marks.forEach((p) => { const lv = m.E - p * m.PT; if (lo > lv + 0.002) return; ctx.strokeStyle = RED; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(ex, Y(lv)); ctx.lineTo(1000, Y(lv)); ctx.stroke(); tag('-' + p + ' = -$' + (p * usd).toLocaleString('en-US'), 990, Y(lv) + 30, RED, 'right', 28); });
+    if (m.kind === 'win' && shown >= n) { const hy = Y(data[n - 1].c); ctx.fillStyle = 'rgba(63,217,138,0.16)'; ctx.fillRect(ex, hy, 1000 - ex, ey - hy); tag('+' + m.up + ' PTS', 990, hy - 30, GRN, 'right'); }
+    if (o.ask) { const a = clamp(o.ask); ctx.save(); ctx.globalAlpha = a; tag('?', X(m.minI), Y(m.low) + 120, GOLD, 'center', 150); ctx.restore(); }
+  }
   const run = (SEQ, ep) => {
     const S = globalThis.SCORE;
     const shots = S.SHOTS.filter((x) => !x.end);
@@ -1038,5 +1074,5 @@
     ecg, hospital, bedFront, envelope, soupPot,
     letter, orderEntry, payoutPanel,
     groceryBag, bankPhone, fridge,
-    creditCard, ledger };
+    creditCard, ledger, mkNoStop, NS_WIN, NS_LOSE, noStopScreen };
 })();
