@@ -19,6 +19,6 @@ a punchline label at the end, and a last line that loops back into the first (re
 - Caption ends with a "send this to..." line; max 5 hashtags.
 
 ## Open
-- Visual style: 2D (our engine, ready) vs 3D low-poly (to test: github.com/artemnovitckii/claude-animation-skills has
-  /roblox /sims /low-poly styles in three.js + headless Chrome, MIT; Meshy plugin can make + rig characters).
+- Visual style DECIDED (2026-12-22): 3D "Roblox" look = look A (`pilot/kit_head.html`, the soft plastic kit from
+  github.com/artemnovitckii/claude-animation-skills, MIT). Looks B/C (faceted, square heads) were tried and not chosen.
 - First episode idea: "One more trade" (Ricky talks Freddy into winning back $50; loops back to the first line).
