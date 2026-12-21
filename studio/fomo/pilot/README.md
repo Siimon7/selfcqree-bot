@@ -8,3 +8,6 @@
   `node render3d.js <dir> <seconds> out.mp4 [--audio mix.wav]`  or  `--snap 1,2.5` for stills.
   Speed ~0.8 frames/s on this machine (12 s = ~8 min, 50 s = ~30 min).
 - Voice: Speko, Google TTS voice "Puck", deadpan comedy narrator; captions timed to its word timestamps.
+
+- Looks: `kit_head.html` = A (Roblox, original kit), `kit_facet.html` = B (faceted: hard edges, flat shading, nose),
+  `kit_square.html` = C (B + square heads with a flat face and small eyes, closest to the semigenius look).
