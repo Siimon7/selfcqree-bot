@@ -273,7 +273,7 @@
     G.text(ctx, 'BELIEVED ME', 0, 50, { size: 96, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: RED, stroke: INK, strokeW: 12 });
     ctx.restore();
     if (s.dt > 0.6) {
-      G.text(ctx, `EPISODE ${ep} · FOLLOW FOR EP. ${next}`, 490, 720, { size: 40, align: 'center', fam: 'Bungee', weight: 400, color: GOLD });
+      G.text(ctx, ep >= 30 ? `EPISODE ${ep} · END OF SEASON 1` : `EPISODE ${ep} · FOLLOW FOR EP. ${next}`, 490, 720, { size: 40, align: 'center', fam: 'Bungee', weight: 400, color: GOLD });
       G.rrect(ctx, 150, 880, 680, 330, 28, { fill: '#15121C', lw: 6, stroke: GOLD, seed: 990 });
       G.text(ctx, 'WANT TO TRY A CHALLENGE?', 490, 935, { size: 34, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: CREAM });
       G.text(ctx, 'TOPSTEP CODE', 490, 995, { size: 36, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: '#9AA3B8' });

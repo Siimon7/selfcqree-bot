@@ -21,7 +21,7 @@ books, a mentor), new episode every day, every episode UNDER 3 MINUTES, everythi
    Never claim a strategy "works" or has a win rate as fact; Leo's numbers are his paper/journal results.
    Real books may be named (Trading in the Zone, Market Wizards, Reminiscences of a Stock Operator,
    The Disciplined Trader) but never quoted at length. Do not mock real people; "ICT" as a set of concepts is fine.
-5. Every episode ends on a hook (an open question) so people come back.
+5. Every episode ends on a hook (an open question) so people come back. Exception: Ep 30 (season finale) ends with a conclusion.
 
 ## Cast (lib.js CAST)
 - **Leo** (22): narrator, warehouse night shift ($14/h), lives with his mom, curly hair, blue hoodie at home,
@@ -53,7 +53,25 @@ books, a mentor), new episode every day, every episode UNDER 3 MINUTES, everythi
 16. Funded Isn't Rich: rules, consistency, temptation to size up; he almost does.
 17. First Payout: modest (around a week of warehouse pay); groceries for mom; she finally asks about his day.
 18. Marco Wants In: Leo makes him start with a notebook, not a challenge.
-19+. Keep it real: he loses the funded account once and rebuilds; Okafor's old rival from the pit; a market crash day; Leo keeps the warehouse job for a while; Okafor's last lesson. Rotate topics: psychology, a new tool (moving averages done right, volume profile, opening range), a person, a setback.
+19. One Trade Proves Nothing: Marco's +$1,900 no-stop paper trade, then -$2,800; luck vs skill, sample size (done).
+
+### Season 1 finale arc (Ep 20-30). The season ENDS with Ep 30.
+Simon's decision (2026-12-21): finish the story properly with a real conclusion, then start something new.
+Keep the facts from EPISODES.md consistent (Leo funded, 3 micros $60/stop, max-loss line, rules 1-14, Marco on paper).
+20. The Man in the Suit: Ray Delaney (fictional), Okafor's old pit rival, now runs a small fund. What "you owe me for '98" means: on the $2M afternoon Ray took the other side of Okafor's trades, and later lent him money for the margin call; Okafor paid it back for years. Lesson: every trade has someone on the other side (who sells when you buy, and why). Hook: Ray notices Leo's notebook.
+21. Ray's Offer: Ray offers to let Leo trade fund money "ten times your size, today". Lesson: size vs room vs experience; whose risk, whose rules; a fast offer is a question to slow down. Okafor stays silent, lets Leo decide. Leo says "not yet". Hook: Ray: "Then show me your opening range, kid."
+22. The Opening Range: tool episode. Opening range = high/low of the first N minutes (e.g. 15); breakout above/below, where it helps (trend days), where it fails (fakeouts, range days; ties to rule 5). Leo tests it on paper only (new tool = paper first, his own rule fifteen). Neutral, no win-rate claims.
+23. Crash Day: a fictional fast sell-off (no real date/event named as fact). Spreads widen, fills slip, screens full of panic. Leo's checklist + daily limit keep him small; one stop, then done. Marco's paper account shows him what "no stop" would mean on a day like this. Ray's fund gets hit hard. Hook: two days later Leo's own account is closer to the line than ever.
+24. Blown: Leo loses the funded account. Not a blow-up from breaking rules: a run of grade-A losers plus the trailing line after the payout (honest: good process can still fail; that's the job). Grief, quiet. Mom: "Did you break your rules?" "No." "Then you didn't lose yourself."
+25. Rebuild: back to the journal. Separate what he controlled from what he didn't. Tool: moving averages done right (a trend filter / context, not a signal; lag; where they fail). Back to 1 micro on his own small account, slow.
+26. The Shift Lead: the warehouse offers Leo shift lead (more pay, days). Ray says quit and trade. Okafor: trading income is not a salary; keep the job until the journal says otherwise for a long time. Leo takes the promotion and keeps trading small.
+27. What Really Happened in '98: Ray tells the part Okafor never told: why Okafor went big that afternoon (pride, trying to beat Ray). Okafor and Ray make peace; the real debt was a promise Okafor made Ray: "teach someone not to do what I did." Leo realizes he's the payment.
+28. Marco's Day 30: Marco finishes his 30 paper days: honest journal, about break-even, many broken rules early, almost none late. He decides himself to wait for risk capital before any challenge. Dave asks Leo for a notebook.
+29. Okafor's Last Lesson: Okafor retires (heart, doctor's orders). Last break-room talk; he gives Leo his old pit badge and one last question instead of an answer. Mom invites Okafor to dinner.
+30. FINALE "Somebody Believed Me": months later. Leo: shift lead, still trading 1-3 micros, a new challenge bought with risk capital, progress slow and real; the honest full ledger shown (not rich, still here). Mom, Marco, Dave, Okafor, each with one closing beat. In the break room a new kid with "four accounts in eleven days" asks Leo for help; Leo hands him a notebook and asks a question. Last line closes the series ("Nobody believed me. Then one person did. That was enough."). The end card says "END OF SEASON 1" (no open hook needed in Ep 30; it is the conclusion).
+
+### After Ep 30
+Do NOT make Ep 31. The daily run must stop after Ep 30 is posted and tell Simon (in Slovenian) that season 1 is finished and a new series needs a decision.
 
 ## Story style (what makes it addictive)
 - Cold open in the first 2 seconds: a number, a shock, a question (e.g. "-$2,000,000." / "Day six. I broke rule two.").
@@ -63,7 +81,7 @@ books, a mentor), new episode every day, every episode UNDER 3 MINUTES, everythi
 - End with an open question / reveal that the next episode answers.
 
 ## Daily production runbook (for the scheduled Claude run)
-Work in a clone of this repo (`studio/trading`). N = next episode number = last row of EPISODES.md + 1.
+Work in a clone of this repo (`studio/trading`). N = next episode number = last row of EPISODES.md + 1. If N > 30, STOP: season 1 is finished (see "After Ep 30"); make nothing and report to Simon.
 1. **Write** `episodes/epNN/lines.txt`: 40-44 lines, English, with mood tags at the start of a line where
    the mood changes: `[dark] [lofi] [tense] [warm] [epic] [silence]`, optional `[hold]` and
    `[hit:boom@0.5]` (boom|thud|ting|heart|riser, seconds into the shot). Tags are not spoken.
@@ -88,7 +106,7 @@ Work in a clone of this repo (`studio/trading`). N = next episode number = last 
 6. **Queue + post:** append to `series/queue.json`:
    `{"file":"series/trading/epNN.mp4","title":"NOBODY BELIEVED ME Ep. N – <Title>","hook":..., "question":...,
    "caption":CAPTION,"description":CAPTION}` where CAPTION =
-   "<hook>\n\nNOBODY BELIEVED ME – Episode N\n<question> 👇\nFollow for Episode N+1.\n\nWant to try a challenge yourself? My Topstep referral code SIIMKE gives a discount on your first account (standard referral discount 15%; current promos can change it). I may receive a reward if you use it.\n\nFictional story. Not financial advice. Trading involves substantial risk of loss.\n.\n.\n#daytrading #trading #propfirm #futures #tradingpsychology #storytime #animation"
+   "<hook>\n\nNOBODY BELIEVED ME – Episode N\n<question> 👇\nFollow for Episode N+1.  (Ep 30: replace the question + follow line with "The end of season 1. Thank you for watching.")\n   CAPTION continues:\n\nWant to try a challenge yourself? My Topstep referral code SIIMKE gives a discount on your first account (standard referral discount 15%; current promos can change it). I may receive a reward if you use it.\n\nFictional story. Not financial advice. Trading involves substantial risk of loss.\n.\n.\n#daytrading #trading #propfirm #futures #tradingpsychology #storytime #animation"
    Commit (episode folder, lib.js changes, video, queue, EPISODES.md row) and push, then post it right away:
    `gh api -X POST repos/Siimon7/selfcqree-bot/actions/workflows/series.yml/dispatches -f ref=main -f 'inputs[index]=<queue index>'`
    and check the run log says "Instagram redinkepisodes: ..." and "YouTube ...". If YouTube fails, report why.
