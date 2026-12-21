@@ -577,36 +577,31 @@
       "buffer_id": "6b27c3038853afb10b2bcd05",
       "due": "2026-12-21T02:00:00Z",
       "date": "2026-12-20T11:58+00:00"
+    },
+    {
+      "index": 57,
+      "kind": "post",
+      "buffer_id": "6b293e1800322205bc634d2e",
+      "due": "2026-12-21T17:00:00Z",
+      "date": "2026-12-21T14:56+00:00"
+    },
+    {
+      "index": 58,
+      "kind": "reel",
+      "buffer_id": "6b293e181d0c0faecdb63990",
+      "due": "2026-12-22T00:00:00Z",
+      "date": "2026-12-21T14:56+00:00"
+    },
+    {
+      "index": null,
+      "kind": "story",
+      "buffer_id": "6b293e1942e1a7d746ad8589",
+      "due": "2026-12-22T02:00:00Z",
+      "date": "2026-12-21T14:56+00:00"
     }
   ],
   "carousel_next": 6,
   "story_next": 28,
-  "queue": [
-    {
-      "index": 57,
-      "image": "images/2026-12-21_1455.jpg",
-      "kind": "post",
-      "caption": "be honest… is this you? comment 🙋 or 🙅\n.\n.\n#overthinking #feelings #funnytweets #relatable #mood #relatabletweets #lifequotes #tweets #relatablememes #mentalhealth",
-      "text": "the anxiety of hearing someone say \"can we talk later\"",
-      "due_local": "2026-12-21T18:00:00+01:00"
-    },
-    {
-      "index": 58,
-      "image": "videos/2026-12-21_1455.mp4",
-      "kind": "reel",
-      "caption": "agree or disagree? comment 👍 or 👎\n.\n.\n#mood #lifequotes #reminder #mentalhealth #funnytweets #relatable #genz #tweets #relatabletweets #relatablememes",
-      "text": "me trying to act normal after tripping in public",
-      "due_local": "2026-12-22T01:00:00+01:00"
-    },
-    {
-      "index": null,
-      "story": 27,
-      "image": "images/2026-12-21_1455_story.jpg",
-      "kind": "story",
-      "caption": "planner person or go with the flow?",
-      "text": "planner person or go with the flow?",
-      "due_local": "2026-12-22T03:00:00+01:00"
-    }
-  ],
+  "queue": [],
   "planned_day": "2026-12-21"
 }
