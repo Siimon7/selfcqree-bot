@@ -106,7 +106,8 @@ Work in a clone of this repo (`studio/trading`). N = next episode number = last 
 6. **Queue + post:** append to `series/queue.json`:
    `{"file":"series/trading/epNN.mp4","title":"NOBODY BELIEVED ME Ep. N – <Title>","hook":..., "question":...,
    "caption":CAPTION,"description":CAPTION}` where CAPTION =
-   "<hook>\n\nNOBODY BELIEVED ME – Episode N\n<question> 👇\nFollow for Episode N+1.  (Ep 30: replace the question + follow line with "The end of season 1. Thank you for watching.")\n   CAPTION continues:\n\nWant to try a challenge yourself? My Topstep referral code SIIMKE gives a discount on your first account (standard referral discount 15%; current promos can change it). I may receive a reward if you use it.\n\nFictional story. Not financial advice. Trading involves substantial risk of loss.\n.\n.\n#daytrading #trading #propfirm #futures #tradingpsychology #storytime #animation"
+   "<hook>\n\nNOBODY BELIEVED ME – Episode N\n<question> 👇\nFollow for Episode N+1.\n\nWant to try a challenge yourself? My Topstep referral code SIIMKE gives a discount on your first account (standard referral discount 15%; current promos can change it). I may receive a reward if you use it.\n\nFictional story. Not financial advice. Trading involves substantial risk of loss.\n.\n.\n#daytrading #trading #propfirm #futures #tradingpsychology #storytime #animation"
+   Ep 30 only: in CAPTION replace "<question> 👇\nFollow for Episode N+1." with "The end of season 1. Thank you for watching."
    Commit (episode folder, lib.js changes, video, queue, EPISODES.md row) and push, then post it right away:
    `gh api -X POST repos/Siimon7/selfcqree-bot/actions/workflows/series.yml/dispatches -f ref=main -f 'inputs[index]=<queue index>'`
    and check the run log says "Instagram redinkepisodes: ..." and "YouTube ...". If YouTube fails, report why.
