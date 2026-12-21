@@ -314,8 +314,8 @@ def refresh():
 # Ure so po slovenskem času, izbrane za občinstvo v ZDA (vzhodna obala -6 h).
 SLOTS = [
     ("post", 0, 18, 0),    # 18:00 pri nas = 12:00 New York, 9:00 Los Angeles
-    ("reel", 1, 1, 0),     # 01:00 naslednji dan = 19:00 New York, 16:00 LA
-    ("story", 1, 3, 0),    # 03:00 naslednji dan = 21:00 New York (samo v STORY_DAYS)
+    ("reel", 0, 21, 0),    # 21:00 pri nas = 15:00 New York (Insights: sledilci najbolj aktivni 18-24h)
+    ("story", 0, 22, 30),  # 22:30 pri nas = 16:30 New York (samo v STORY_DAYS)
 ]
 # zgodba z vprašanjem samo 3x na teden (torek, četrtek, sobota)
 STORY_DAYS = (1, 3, 5)

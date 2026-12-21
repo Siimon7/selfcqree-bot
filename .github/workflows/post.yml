@@ -6,8 +6,8 @@ name: Dnevna objava
 #
 # Ure objav (slovenski čas, ciljno občinstvo ZDA):
 #   18:00  objava (pon, sre, pet, ned: kolaž slik) = 12:00 New York
-#   01:00  reel (8 s zanka)                       = 19:00 New York
-#   03:00  zgodba z vprašanjem (tor, čet, sob)    = 21:00 New York
+#   21:00  reel (8 s zanka)                       = 15:00 New York
+#   22:30  zgodba z vprašanjem (tor, čet, sob)    = 16:30 New York
 # Ure se nastavijo v scripts/post.py (SLOTS).
 
 on:
