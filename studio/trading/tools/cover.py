@@ -12,7 +12,7 @@ for w in words:
     if len(cur + " " + w) > 16 and cur: lines.append(cur); cur = w
     else: cur = (cur + " " + w).strip()
 if cur: lines.append(cur)
-items = [("NOBODY", 120, 560, (244, 238, 226)), ("BELIEVED ME", 96, 700, (255, 77, 94)), (f"EPISODE {ep}", 46, 860, (242, 184, 75))]
+items = [("NOBODY", 120, 560, (244, 238, 226)), ("BELIEVED ME", 96, 700, (255, 77, 94)), (f"SEASON {os.environ['SEASON']} · EPISODE {ep}" if os.environ.get("SEASON") else f"EPISODE {ep}", 46, 860, (242, 184, 75))]
 items += [(l, 46, 960 + 60 * k, (244, 238, 226)) for k, l in enumerate(lines)]
 for txt, sz, y, c in items:
     f = ImageFont.truetype(fp, sz); w = d.textlength(txt, font=f)

@@ -1,0 +1,5 @@
+[dark] [amb:street] He didn't text. I drove over after my shift.
+[lofi] [amb:kitchen] He was at his kitchen table with the notebook. Not the cart.
+[tense] [amb:screen] First, price went against him. Sixty points.
+Then it turned, and ran ninety-five points his way.
+[warm] [amb:kitchen] Mom read his texts over my shoulder. She said: he's you, six months ago.

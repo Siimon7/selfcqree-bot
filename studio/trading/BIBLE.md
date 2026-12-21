@@ -113,3 +113,26 @@ Work in a clone of this repo (`studio/trading`). N = next episode number = last 
    and check the run log says "Instagram redinkepisodes: ..." and "YouTube ...". If YouTube fails, report why.
 7. **Log** a row in EPISODES.md: number, title, date, 2-line summary, the hook for next episode.
 8. Housekeeping: delete `series/trading/epNN.mp4` files older than 7 days (Buffer already has them).
+
+## Season 2 production (new look) — tools ready, story to be decided with Simon
+Simon (2026-12-21): there will be a season 2, with better illustration and animation. The toolkit is built and tested
+(`s2/`), the season-2 story (premise, arc, new lead or not) is NOT decided yet: do not start season 2 until it is written here.
+Season 1 keeps using `lib.js` + `tools/build.sh` unchanged until Ep 30.
+
+**Files:** `s2/lib2.js` (globalThis.NBM2, loads after lib.js, every season-1 helper still works), `s2/mouth.py` (lip-sync
+envelope from the vo wavs), `s2/ambience.py` (location sound), `s2/build2.sh` (build), tests in `s2/test`, `s2/test2`, `s2/test3`
+(read `s2/test2/film.js` first: it is the reference for a season-2 film.js).
+**Episode folder:** `s2/episodes/epNN/` (lines.txt, vo/, film.js). Log in `EPISODES_S2.md`. Video: `series/trading/s2epNN.mp4`.
+**Runbook differences vs season 1** (all other steps, rules, voice, length <= 179 s, caption, queue, posting stay the same):
+1. lines.txt: also tag the location sound where it changes: `[amb:warehouse] [amb:kitchen] [amb:street] [amb:hall] [amb:screen] [amb:none]`.
+2. film.js: every shot is `SEQ.push({ draw, cam, parallax: true, in })` and the draw calls ONE place function with the shot state:
+   `breakRoom(ctx, t, s, o)` (warehouse), `kitchen2(ctx, t, s, { home: 'leo'|'marco', day, clock, lap, mug, props })`,
+   `street2(ctx, t, s, o)`, `hall2(ctx, t, s, o)`, `monitor(ctx, t, s, (c) => anySeason1Screen(c, t, {...}), { glowCol })`.
+   People go in `o.who: [{ who, x, y, s, face, mood, gesture, look, lookY, talk, pose, walk }]`; `talk: true` lip-syncs that character
+   to the voice right now (use it for quoted lines, switch by s.dt). Props that must move with the camera go in `o.extra`/`o.props` (c) => ...
+   Camera: `moveCam(frame(x, y, zoom), frame(x2, y2, zoom2))` (frame = the world point at screen centre). Close-ups: zoom 1.6-2.1 on a face,
+   over-the-shoulder with `blurChars: { name: px }` and a big near character (`depth: 1.15-1.2`); rack focus by animating blurChars.
+   Plain full-screen graphics (bigText, rules, journal, ledger, plBars...) still work as in season 1 (no parallax flag needed for those shots).
+   Keep subtitles readable: nothing important below screen y ~1250. Titles: `chip(ctx, text, t, t0)`. End: `M.run2(SEQ, { season: 2, ep: N })`.
+3. Build: stills `bash s2/build2.sh s2/episodes/epNN N stills 5 30 60 ...` and LOOK; video `SEASON=2 TITLE="..." bash s2/build2.sh s2/episodes/epNN N`
+   (about 2x slower than season 1, ~30-35 min: run in the background). Queue title: "NOBODY BELIEVED ME S2 Ep. N – <Title>".
