@@ -315,8 +315,9 @@ def refresh():
 SLOTS = [
     ("post", 0, 18, 0),    # 18:00 pri nas = 12:00 New York, 9:00 Los Angeles
     ("reel", 1, 1, 0),     # 01:00 naslednji dan = 19:00 New York, 16:00 LA
-    ("story", 1, 3, 0),    # 03:00 naslednji dan = 21:00 New York, 18:00 LA
 ]
+# ob ponedeljkih, sredah, petkih in nedeljah je objava kolaž slik (carousel)
+CAROUSEL_DAYS = (0, 2, 4, 6)
 from zoneinfo import ZoneInfo
 TZ = ZoneInfo("Europe/Ljubljana")
 
@@ -329,7 +330,7 @@ def plan():
         return
     queue = []
     for kind, add_days, hh, mm in SLOTS:
-        prepare(kind, sunday=(today.weekday() == 6))
+        prepare(kind, sunday=(today.weekday() in CAROUSEL_DAYS))
         s = load_state()
         p = s["pending"]
         day = today + datetime.timedelta(days=add_days)

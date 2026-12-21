@@ -1,86 +1,434 @@
 [
-  {"title": "signs you're an overthinker", "product": "quiet mind", "slides": [
-    "you rewrite a text five times, then send \"ok\"",
-    "you replay conversations from three days ago",
-    "\"we need to talk\" ruins your entire week",
-    "you plan responses to arguments that will never happen",
-    "a slow reply feels like a verdict on you"],
-   "caption": "which one is the most you? 🫠 send this to your fellow overthinker"},
-  {"title": "things that are not your job", "product": "coming home to yourself", "slides": [
-    "managing everyone else's mood",
-    "being available 24/7",
-    "explaining your boundaries over and over",
-    "fixing people who don't want to change",
-    "being \"easy\" so others feel comfortable"],
-   "caption": "read that again. you're allowed to put some of it down ♡"},
-  {"title": "small things that are actually self care", "product": "soft reset", "slides": [
-    "changing your sheets on a sunday",
-    "drinking water before coffee",
-    "replying \"can we talk tomorrow?\" instead of forcing it tonight",
-    "going to bed without one last scroll",
-    "eating an actual meal, not just snacks"],
-   "caption": "self care doesn't have to be a spa day. save this for later ♡"},
-  {"title": "what to do when your mind won't stop", "product": "quiet mind", "slides": [
-    "write the thought down. it's quieter on paper",
-    "ask: is this a fact or a feeling?",
-    "name 5 things you can see right now",
-    "breathe in for 4, hold for 4, out for 4",
-    "tell the worry \"not now, tomorrow at 6\""],
-   "caption": "save this for the next 2am spiral 🌙"},
-  {"title": "after a breakup, remember", "product": "after you", "slides": [
-    "missing them doesn't mean you should go back",
-    "you don't need closure from them to heal",
-    "checking their profile reopens the wound",
-    "a bad day doesn't send you back to day one",
-    "you are allowed to outgrow people you loved"],
-   "caption": "for whoever needed this today ♡ send it to them"},
-  {"title": "green flags in a friend", "product": "coming home to yourself", "slides": [
-    "they remember the tiny things you mentioned once",
-    "you don't have to perform around them",
-    "they're happy for you without making it about them",
-    "silence with them never feels awkward",
-    "they check on you when you go quiet"],
-   "caption": "tag the friend who's all of these ♡"},
-  {"title": "a gentle sunday reset", "product": "soft reset", "slides": [
-    "clear one surface. just one",
-    "write down everything in your head",
-    "pick 3 priorities for the week, not 12",
-    "plan one thing you're looking forward to",
-    "go to bed 30 minutes earlier"],
-   "caption": "your monday self will thank you ♡ save this"},
-  {"title": "thinking traps your brain loves", "product": "quiet mind", "slides": [
-    "mind reading: \"they think i'm annoying\"",
-    "catastrophizing: \"this will ruin everything\"",
-    "all or nothing: \"not perfect = failure\"",
-    "personalizing: \"they're quiet, it must be me\"",
-    "fortune telling: \"i just know it'll go badly\""],
-   "caption": "naming the trap is half the battle. which one do you fall into most?"},
-  {"title": "you're healing if", "product": "after you", "slides": [
-    "you can hear their name without your stomach dropping",
-    "you stopped explaining yourself to people who don't listen",
-    "you rest without feeling guilty",
-    "you notice red flags sooner",
-    "you choose peace over being right"],
-   "caption": "it's slow, but it's happening ♡"},
-  {"title": "permission slips you needed", "product": "coming home to yourself", "slides": [
-    "you're allowed to leave the party early",
-    "you're allowed to change your mind",
-    "you're allowed to not reply right away",
-    "you're allowed to start over at any age",
-    "you're allowed to take up space"],
-   "caption": "consider this your permission ♡ save it"},
-  {"title": "texts that are actually love", "product": "coming home to yourself", "slides": [
-    "\"did you get home safe?\"",
-    "\"this made me think of you\"",
-    "\"no pressure to reply\"",
-    "\"how did the thing go?\"",
-    "\"i'm proud of you\""],
-   "caption": "send one of these to someone today ♡"},
-  {"title": "how to quiet the 3am thoughts", "product": "quiet mind", "slides": [
-    "keep a notebook by your bed, not your phone",
-    "write \"i'll deal with this tomorrow\" and mean it",
-    "remember: night makes everything look darker",
-    "focus on your breathing, slower on the exhale",
-    "nothing important gets decided at 3am"],
-   "caption": "for the night owls who don't want to be ♡"}
+ {
+  "title": "signs you're an overthinker",
+  "product": "quiet mind",
+  "slides": [
+   "you rewrite a text five times, then send \"ok\"",
+   "you replay conversations from three days ago",
+   "\"we need to talk\" ruins your entire week",
+   "you plan responses to arguments that will never happen",
+   "a slow reply feels like a verdict on you"
+  ],
+  "caption": "which one is the most you? 🫠 send this to your fellow overthinker"
+ },
+ {
+  "title": "things that are not your job",
+  "product": "coming home to yourself",
+  "slides": [
+   "managing everyone else's mood",
+   "being available 24/7",
+   "explaining your boundaries over and over",
+   "fixing people who don't want to change",
+   "being \"easy\" so others feel comfortable"
+  ],
+  "caption": "read that again. you're allowed to put some of it down ♡"
+ },
+ {
+  "title": "small things that are actually self care",
+  "product": "soft reset",
+  "slides": [
+   "changing your sheets on a sunday",
+   "drinking water before coffee",
+   "replying \"can we talk tomorrow?\" instead of forcing it tonight",
+   "going to bed without one last scroll",
+   "eating an actual meal, not just snacks"
+  ],
+  "caption": "self care doesn't have to be a spa day. save this for later ♡"
+ },
+ {
+  "title": "what to do when your mind won't stop",
+  "product": "quiet mind",
+  "slides": [
+   "write the thought down. it's quieter on paper",
+   "ask: is this a fact or a feeling?",
+   "name 5 things you can see right now",
+   "breathe in for 4, hold for 4, out for 4",
+   "tell the worry \"not now, tomorrow at 6\""
+  ],
+  "caption": "save this for the next 2am spiral 🌙"
+ },
+ {
+  "title": "after a breakup, remember",
+  "product": "after you",
+  "slides": [
+   "missing them doesn't mean you should go back",
+   "you don't need closure from them to heal",
+   "checking their profile reopens the wound",
+   "a bad day doesn't send you back to day one",
+   "you are allowed to outgrow people you loved"
+  ],
+  "caption": "for whoever needed this today ♡ send it to them"
+ },
+ {
+  "title": "green flags in a friend",
+  "product": "coming home to yourself",
+  "slides": [
+   "they remember the tiny things you mentioned once",
+   "you don't have to perform around them",
+   "they're happy for you without making it about them",
+   "silence with them never feels awkward",
+   "they check on you when you go quiet"
+  ],
+  "caption": "tag the friend who's all of these ♡"
+ },
+ {
+  "title": "a gentle sunday reset",
+  "product": "soft reset",
+  "slides": [
+   "clear one surface. just one",
+   "write down everything in your head",
+   "pick 3 priorities for the week, not 12",
+   "plan one thing you're looking forward to",
+   "go to bed 30 minutes earlier"
+  ],
+  "caption": "your monday self will thank you ♡ save this"
+ },
+ {
+  "title": "thinking traps your brain loves",
+  "product": "quiet mind",
+  "slides": [
+   "mind reading: \"they think i'm annoying\"",
+   "catastrophizing: \"this will ruin everything\"",
+   "all or nothing: \"not perfect = failure\"",
+   "personalizing: \"they're quiet, it must be me\"",
+   "fortune telling: \"i just know it'll go badly\""
+  ],
+  "caption": "naming the trap is half the battle. which one do you fall into most?"
+ },
+ {
+  "title": "you're healing if",
+  "product": "after you",
+  "slides": [
+   "you can hear their name without your stomach dropping",
+   "you stopped explaining yourself to people who don't listen",
+   "you rest without feeling guilty",
+   "you notice red flags sooner",
+   "you choose peace over being right"
+  ],
+  "caption": "it's slow, but it's happening ♡"
+ },
+ {
+  "title": "permission slips you needed",
+  "product": "coming home to yourself",
+  "slides": [
+   "you're allowed to leave the party early",
+   "you're allowed to change your mind",
+   "you're allowed to not reply right away",
+   "you're allowed to start over at any age",
+   "you're allowed to take up space"
+  ],
+  "caption": "consider this your permission ♡ save it"
+ },
+ {
+  "title": "texts that are actually love",
+  "product": "coming home to yourself",
+  "slides": [
+   "\"did you get home safe?\"",
+   "\"this made me think of you\"",
+   "\"no pressure to reply\"",
+   "\"how did the thing go?\"",
+   "\"i'm proud of you\""
+  ],
+  "caption": "send one of these to someone today ♡"
+ },
+ {
+  "title": "how to quiet the 3am thoughts",
+  "product": "quiet mind",
+  "slides": [
+   "keep a notebook by your bed, not your phone",
+   "write \"i'll deal with this tomorrow\" and mean it",
+   "remember: night makes everything look darker",
+   "focus on your breathing, slower on the exhale",
+   "nothing important gets decided at 3am"
+  ],
+  "caption": "for the night owls who don't want to be ♡"
+ },
+ {
+  "title": "things overthinkers do at night",
+  "product": "quiet mind",
+  "slides": [
+   "replay one awkward moment from 2017",
+   "plan a conversation that will never happen",
+   "check if they viewed your story",
+   "decide your whole life needs to change",
+   "finally fall asleep at 3:47am"
+  ],
+  "caption": "which one did you do last night? 👀 save this for your 3am self"
+ },
+ {
+  "title": "signs you need a break, not a breakthrough",
+  "product": "soft reset",
+  "slides": [
+   "small tasks feel like mountains",
+   "you're tired even after sleeping",
+   "everything annoys you a little",
+   "you keep scrolling but feel nothing",
+   "you forgot what you actually enjoy"
+  ],
+  "caption": "how many of these is you right now? save this as a reminder to rest ♡"
+ },
+ {
+  "title": "things to stop apologizing for",
+  "product": "coming home to yourself",
+  "slides": [
+   "needing time alone",
+   "saying no",
+   "having feelings about things",
+   "taking up space",
+   "changing your mind"
+  ],
+  "caption": "which one do you do the most? send this to someone who says sorry too much"
+ },
+ {
+  "title": "how to be gentle with yourself today",
+  "product": "coming home to yourself",
+  "slides": [
+   "drink a glass of water first",
+   "do one small thing, not ten",
+   "talk to yourself like a friend",
+   "let something be 'good enough'",
+   "go to bed without finishing the list"
+  ],
+  "caption": "save this for a hard day ♡ which one will you try?"
+ },
+ {
+  "title": "quiet signs you're healing",
+  "product": "after you",
+  "slides": [
+   "you stopped checking their profile",
+   "a song plays and you're okay",
+   "you laugh without guilt again",
+   "you think about your future, not the past",
+   "you're kinder to yourself"
+  ],
+  "caption": "which one hit? 🥹 send this to someone who's healing"
+ },
+ {
+  "title": "phrases to calm an anxious mind",
+  "product": "quiet mind",
+  "slides": [
+   "\"this feeling will pass\"",
+   "\"i don't have to solve it tonight\"",
+   "\"i'm safe right now\"",
+   "\"one thing at a time\"",
+   "\"it's okay to not know yet\""
+  ],
+  "caption": "save this for when your mind gets loud. which one helps you most?"
+ },
+ {
+  "title": "tiny habits that changed my mood",
+  "product": "soft reset",
+  "slides": [
+   "opening the curtains right away",
+   "5 minutes outside before my phone",
+   "one song while making coffee",
+   "writing 3 lines before bed",
+   "a slow, quiet walk"
+  ],
+  "caption": "which one are you trying first? save this for later ☀️"
+ },
+ {
+  "title": "things you don't owe anyone",
+  "product": "coming home to yourself",
+  "slides": [
+   "an instant reply",
+   "an explanation for your boundaries",
+   "access to you 24/7",
+   "a version of you that's always fine",
+   "staying where you're not respected"
+  ],
+  "caption": "read this twice ♡ send it to someone who needs it"
+ },
+ {
+  "title": "it's okay if",
+  "product": "coming home to yourself",
+  "slides": [
+   "you're not where you planned to be",
+   "you need more rest than others",
+   "your healing isn't linear",
+   "you outgrew people you love",
+   "you're still figuring it out"
+  ],
+  "caption": "which one did you need today? 🤍"
+ },
+ {
+  "title": "things that drain you without you noticing",
+  "product": "soft reset",
+  "slides": [
+   "saying yes when you mean no",
+   "clutter you look at every day",
+   "comparing your life online",
+   "conversations you replay",
+   "never being offline"
+  ],
+  "caption": "which one is draining you right now? save this ♡"
+ },
+ {
+  "title": "after a breakup, try this",
+  "product": "after you",
+  "slides": [
+   "mute, don't stalk",
+   "write the letter, don't send it",
+   "rebuild one old routine",
+   "let your friends show up",
+   "feel it fully, then rest"
+  ],
+  "caption": "save this for whoever needs it right now 💌"
+ },
+ {
+  "title": "your brain is lying to you if it says",
+  "product": "quiet mind",
+  "slides": [
+   "\"everyone is mad at you\"",
+   "\"you ruined everything\"",
+   "\"it's too late to start\"",
+   "\"you're the only one struggling\"",
+   "\"you have to figure it all out today\""
+  ],
+  "caption": "which lie does your brain tell you most? 👇"
+ },
+ {
+  "title": "a slow morning routine for anxious people",
+  "product": "soft reset",
+  "slides": [
+   "no phone for the first 10 minutes",
+   "something warm to drink",
+   "open a window and breathe",
+   "write one intention",
+   "start with the easiest task"
+  ],
+  "caption": "save this for tomorrow morning ☁️"
+ },
+ {
+  "title": "signs you're becoming your own safe place",
+  "product": "coming home to yourself",
+  "slides": [
+   "you don't panic when plans fall through",
+   "you rest without earning it",
+   "you can sit with your feelings",
+   "you speak up for yourself",
+   "you like your own company"
+  ],
+  "caption": "how many of these do you have? 🥹"
+ },
+ {
+  "title": "things to remember when they leave",
+  "product": "after you",
+  "slides": [
+   "their leaving isn't your worth",
+   "you can miss someone and still move on",
+   "closure is something you give yourself",
+   "the right people don't make you guess",
+   "you will love again, differently"
+  ],
+  "caption": "send this to someone going through it ♡"
+ },
+ {
+  "title": "overthinking vs intuition",
+  "product": "quiet mind",
+  "slides": [
+   "overthinking is loud, intuition is calm",
+   "overthinking repeats, intuition speaks once",
+   "overthinking is fear, intuition is peace",
+   "overthinking says 'what if', intuition says 'not this'",
+   "overthinking exhausts, intuition settles"
+  ],
+  "caption": "did this help you tell the difference? save it 🤍"
+ },
+ {
+  "title": "reset your week in 5 steps",
+  "product": "soft reset",
+  "slides": [
+   "clear one surface",
+   "write down what's on your mind",
+   "plan just 3 things",
+   "prep one easy meal",
+   "go to bed 30 minutes earlier"
+  ],
+  "caption": "save this for sunday ☀️ which step do you skip?"
+ },
+ {
+  "title": "things you deserve",
+  "product": "coming home to yourself",
+  "slides": [
+   "people who reply with effort",
+   "rest without guilt",
+   "a love that feels safe",
+   "friends who check on you",
+   "to be proud of how far you've come"
+  ],
+  "caption": "tag someone who deserves all of this ♡"
+ },
+ {
+  "title": "what healing actually looks like",
+  "product": "after you",
+  "slides": [
+   "crying, then laughing the same day",
+   "good days that come back after bad ones",
+   "saying no and not explaining",
+   "missing them less, slowly",
+   "choosing yourself, again and again"
+  ],
+  "caption": "which one are you on right now? 🤍"
+ },
+ {
+  "title": "how to stop replaying conversations",
+  "product": "quiet mind",
+  "slides": [
+   "notice you're doing it",
+   "ask: can i change this now?",
+   "write it down, then close the notebook",
+   "remind yourself they've moved on",
+   "do something with your hands"
+  ],
+  "caption": "save this for the next replay 🫠"
+ },
+ {
+  "title": "low energy self care",
+  "product": "soft reset",
+  "slides": [
+   "a shower counts",
+   "ordering food counts",
+   "lying down with music counts",
+   "texting one friend counts",
+   "going to bed early counts"
+  ],
+  "caption": "save this for the days when everything is too much ♡"
+ },
+ {
+  "title": "green flags in yourself",
+  "product": "coming home to yourself",
+  "slides": [
+   "you apologize when you're wrong",
+   "you're trying, even slowly",
+   "you protect your peace",
+   "you care about people deeply",
+   "you keep going on hard days"
+  ],
+  "caption": "which green flag are you proud of? 👇"
+ },
+ {
+  "title": "things nobody tells you about moving on",
+  "product": "after you",
+  "slides": [
+   "it doesn't happen in a straight line",
+   "some days you'll miss them a lot",
+   "you might grieve who you were with them",
+   "one day you'll forget to think of them",
+   "and that day feels like freedom"
+  ],
+  "caption": "send this to someone who needs it today 💌"
+ },
+ {
+  "title": "questions to ask when you can't sleep",
+  "product": "quiet mind",
+  "slides": [
+   "is this a problem for tonight?",
+   "what would i tell a friend?",
+   "what is one thing i'm grateful for?",
+   "what can wait until morning?",
+   "what does my body need right now?"
+  ],
+  "caption": "save this for your 3am thoughts ☁️"
+ }
 ]

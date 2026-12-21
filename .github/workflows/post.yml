@@ -1,13 +1,12 @@
 name: Dnevna objava
 
-# Enkrat na dan (zjutraj) bot pripravi vse tri objave za ta dan in jih pošlje
+# Enkrat na dan (zjutraj) bot pripravi objavo in reel za ta dan in jih pošlje
 # v Buffer z TOČNIMI urami objave. Buffer jih objavi ob pravem času, zato
 # zamude GitHub urnika ne vplivajo več na to, kdaj gre objava ven.
 #
 # Ure objav (slovenski čas, ciljno občinstvo ZDA):
-#   18:00  objava (ob nedeljah carousel)   = 12:00 New York
-#   01:00  reel                            = 19:00 New York
-#   03:00  zgodba z vprašanjem             = 21:00 New York
+#   18:00  objava (pon, sre, pet, ned: kolaž slik) = 12:00 New York
+#   01:00  reel (8 s zanka)                       = 19:00 New York
 # Ure se nastavijo v scripts/post.py (SLOTS).
 
 on:
