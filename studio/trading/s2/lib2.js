@@ -11,6 +11,11 @@
   const SC = () => globalThis.SCORE;
 
   // ---------------- lip-sync + living characters ----------------
+  const wideAt = (t) => { const M = SC().MOUTH; if (!M || !M.wide) return 0.5; const i = Math.floor(t * M.fps); return M.wide[Math.max(0, Math.min(M.wide.length - 1, i))]; };
+  // beats = stressed words (long / highlighted / before punctuation / first of a caption): head nods, brow lifts land on them
+  let BEATS = null;
+  const beats = () => { if (BEATS) return BEATS; BEATS = []; for (const sub of SC().SUBS || []) (sub.words || []).forEach((w, k) => { const pl = w.w.replace(/[^A-Za-z0-9$]/g, ''); if (w.hl || pl.length >= 6 || /[.!?,]$/.test(w.w) || k === 0) BEATS.push(w.t + 0.04); }); BEATS.sort((a, b) => a - b); return BEATS; };
+  const beatAt = (t, delay = 0) => { const B = beats(); for (let i = B.length - 1; i >= 0; i--) { const d = t - (B[i] + delay); if (d >= 0) return d < 0.5 ? { imp: Math.exp(-d / 0.14) * Math.min(1, d / 0.05), i } : { imp: 0, i }; } return { imp: 0, i: -1 }; };
   const talkAt = (t) => { const M = SC().MOUTH; if (!M) return 0; const f = t * M.fps, i = Math.floor(f), u = f - i; return (M.open[i] || 0) * (1 - u) + (M.open[i + 1] || 0) * u; };
   const hashS = (s) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
   function blinkAt(who, t) {
@@ -24,14 +29,21 @@
     const mood = MOOD[o.mood || 'neutral'], h = hashS(who) % 100, en = o.energy ?? 1;
     const breath = Math.sin((t * 2 * Math.PI) / (3.4 + h * 0.012) + h);
     const op = o.talk ? talkAt(t) : 0;
-    const mouth = o.talk ? { open: clamp(op * 1.15), wide: 0.45 + 0.35 * Math.sin(t * 11 + h), talking: op > 0.05 } : mood.mouth;
-    const headRot = (o.headRot || 0) + U.noise1(t * 0.45, h + 3) * 0.06 * en + op * Math.sin(t * 6.1 + h) * 0.035;
+    const mouth = o.talk ? { open: clamp(op * 1.15), wide: wideAt(t), talking: op > 0.05 } : mood.mouth;
+    // acting: the speaker nods/tilts on stressed words and lifts the brows; a listener nods a beat later, smaller
+    const bt = o.talk ? beatAt(t) : o.listen ? beatAt(t, 0.22) : { imp: 0, i: 0 }, amp = o.talk ? 1 : 0.45, sgn = bt.i % 2 ? 1 : -1;
+    const headY = (o.headY || 0) + bt.imp * 7 * amp;
+    const headRot = (o.headRot || 0) + U.noise1(t * 0.45, h + 3) * 0.06 * en + bt.imp * 0.05 * sgn * amp + (o.listen ? 0.04 * (o.face || 1) * -1 : 0);
+    const brows = o.talk && bt.imp > 0.45 && mood.brows === 'neutral' ? 'up' : mood.brows;
+    // settle after a pose change (o.since = time the new pose/gesture started): squash, overshoot, blink
+    const ds = o.since !== undefined ? t - o.since : 9, settle = ds >= 0 && ds < 0.45 ? 1 - 0.04 * Math.exp(-ds * 8) * Math.cos(ds * 24) : 1;
+    const blink = o.mood === 'sleep' ? 0 : ds >= 0 && ds < 0.12 ? Math.sin((ds / 0.12) * Math.PI) : blinkAt(who, t);
     const look = (o.look ?? 0) + U.noise1(t * 0.25, h + 9) * 0.18 * en;
     const lookY = (o.lookY ?? 0) + U.noise1(t * 0.22, h + 13) * 0.08 * en;
     contactShadow(ctx, x, y, (o.s || 1) * 1.0, o.pose === 'sit');
     const hs = G.style.hatch; if (!o.hatch) G.style.hatch = false;
-    Ch.person(ctx, { x, y: y - breath * 1.2 * (o.s || 1), s: o.s || 1, sx: o.face || 1, sy: 1 + breath * 0.006 * en, rot: U.noise1(t * 0.3, h) * 0.01 * en,
-      pose: o.pose || 'stand', style: CAST[who], ...mood, mouth, blink: o.mood === 'sleep' ? 0 : blinkAt(who, t), headRot, look, lookY,
+    Ch.person(ctx, { x, y: y - breath * 1.2 * (o.s || 1), s: o.s || 1, sx: o.face || 1, sy: (1 + breath * 0.006 * en) * settle, rot: U.noise1(t * 0.3, h) * 0.01 * en + (op > 0.05 ? 0.008 * (o.face || 1) : 0),
+      pose: o.pose || 'stand', style: CAST[who], ...mood, brows, mouth, blink, headRot, headY, look, lookY,
       gesture: o.gesture || null, sweat: o.sweat || 0, crossArms: !!o.cross, shadow: false, walk: o.walk || 0, seed: 4000 + who.length * 31 });
     G.style.hatch = hs;
   }
@@ -350,5 +362,5 @@
     globalThis.Studio.film({ post, fadeOut: 0.5, draw(ctx, t) { G.t = t; film(ctx, t); globalThis.Subs.draw(ctx, t, S.SUBS, { style: 'pop', size: 60, y: N.CAPY, maxW: 860, highlight: GOLD }); } });
   };
 
-  globalThis.NBM2 = { talkAt, blinkAt, P2, contactShadow, layer, lightPass, glow, beam, grade, frame, moveCam, camAt, shelfRow, forklift2, breakRoom, chip, run2, LAMPS, rain, bokeh, wallClock, pendant, HOMES, kitchen2, street2, hall2, monitor, endCard2 };
+  globalThis.NBM2 = { wideAt, beats, beatAt, talkAt, blinkAt, P2, contactShadow, layer, lightPass, glow, beam, grade, frame, moveCam, camAt, shelfRow, forklift2, breakRoom, chip, run2, LAMPS, rain, bokeh, wallClock, pendant, HOMES, kitchen2, street2, hall2, monitor, endCard2 };
 })();

@@ -96,6 +96,10 @@ Work in a clone of this repo (`studio/trading`). N = next episode number = last 
    compute one cut per line boundary (midpoint between last word of a line and first word of the next) and run
    `python3 tools/cutvo.py BLOB.wav CUTS episodes/epNN/vo OFFSET 1.05` (OFFSET 0 for call 1, 22 for call 2).
    Check: number of wavs == number of lines.
+   **Subtitle sync (since 2026-12-21):** right after each cutvo call, run `python3 tools/wordtimes.py TRANSCRIPT.json BLOB.wav CUTS episodes/epNN OFFSET 1.05`
+   with the SAME blob, cuts and offset (TRANSCRIPT.json = the saved audio_transcribe result with word timestamps). It writes
+   `episodes/epNN/vo/words.json`; make_score then pops every subtitle word when it is actually spoken and splits captions into
+   short phrases (2-7 words). Without it, make_score falls back to an audio-energy estimate (OK, less exact).
 3. **Picture.** Write `episodes/epNN/film.js` like `episodes/ep01/film_reference.js` but using `globalThis.NBM`
    (see lib.js): one `add(draw, {in, cam})` per line IN ORDER, then `run(SEQ, N)`. Reuse places/charts/overlays;
    add new reusable helpers to lib.js if needed. Faces/text must stay inside the safe area (y 220-1500).
@@ -133,6 +137,8 @@ envelope from the vo wavs), `s2/ambience.py` (location sound), `s2/build2.sh` (b
    Camera: `moveCam(frame(x, y, zoom), frame(x2, y2, zoom2))` (frame = the world point at screen centre). Close-ups: zoom 1.6-2.1 on a face,
    over-the-shoulder with `blurChars: { name: px }` and a big near character (`depth: 1.15-1.2`); rack focus by animating blurChars.
    Plain full-screen graphics (bigText, rules, journal, ledger, plBars...) still work as in season 1 (no parallax flag needed for those shots).
+   Acting: `talk: true` on the speaker (lip-sync + nods/brow lifts on stressed words), `listen: true` on the listener (looks, nods a beat later),
+   `since: s.t0 + X` on anyone whose gesture/pose changes at X inside a shot (settles with a squash and a blink instead of snapping).
    Keep subtitles readable: nothing important below screen y ~1250. Titles: `chip(ctx, text, t, t0)`. End: `M.run2(SEQ, { season: 2, ep: N })`.
 3. Build: stills `bash s2/build2.sh s2/episodes/epNN N stills 5 30 60 ...` and LOOK; video `SEASON=2 TITLE="..." bash s2/build2.sh s2/episodes/epNN N`
    (about 2x slower than season 1, ~30-35 min: run in the background). Queue title: "NOBODY BELIEVED ME S2 Ep. N – <Title>".

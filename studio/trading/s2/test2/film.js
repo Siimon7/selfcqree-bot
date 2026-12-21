@@ -22,7 +22,7 @@
     moveCam(frame(560, 930, 0.98), frame(580, 910, 1.02)));
   // 4 Leo's kitchen at night: Mom reads over his shoulder, then says it (lip-sync), camera drifts to her
   add((ctx, t, s) => { const a = s.dt > 2.75;
-    kitchen2(ctx, t, s, { clock: '11:20', mood: 'warm', mug: [620, 1060], who: [{ who: 'mom', x: 720, face: -1, look: -0.6, lookY: a ? 0 : 0.5, talk: a, mood: a ? 'happy' : 'neutral' }, { who: 'leoWork', x: 330, look: 0.4, lookY: 0.4, gesture: 'phone' }],
+    kitchen2(ctx, t, s, { clock: '11:20', mood: 'warm', mug: [620, 1060], who: [{ who: 'mom', x: 720, face: -1, look: -0.6, lookY: a ? 0 : 0.5, talk: a, mood: a ? 'happy' : 'neutral', since: a ? s.t0 + 2.75 : undefined }, { who: 'leoWork', x: 330, look: 0.4, lookY: 0.4, gesture: 'phone', listen: a }],
       lights: [{ x: 380, y: 900, r: 260, color: [110, 160, 255], a: 0.7 }] }); },
     moveCam(frame(540, 900, 1.12), frame(680, 820, 1.55)), { in: 'fade' });
 
