@@ -319,8 +319,8 @@ SLOTS = [
 ]
 # zgodba z vprašanjem samo 3x na teden (torek, četrtek, sobota)
 STORY_DAYS = (1, 3, 5)
-# ob ponedeljkih, sredah, petkih in nedeljah je objava kolaž slik (carousel)
-CAROUSEL_DAYS = (0, 2, 4, 6)
+# kolaž slik (carousel) vsak dan - po Insights dobijo ~6x več ogledov kot ostalo
+CAROUSEL_DAYS = (0, 1, 2, 3, 4, 5, 6)
 from zoneinfo import ZoneInfo
 TZ = ZoneInfo("Europe/Ljubljana")
 
