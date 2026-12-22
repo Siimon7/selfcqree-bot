@@ -598,46 +598,31 @@
       "buffer_id": "6b293e1942e1a7d746ad8589",
       "due": "2026-12-22T02:00:00Z",
       "date": "2026-12-21T14:56+00:00"
+    },
+    {
+      "index": null,
+      "kind": "carousel",
+      "buffer_id": "6b2a80bacbde3cf6868cd425",
+      "due": "2026-12-22T17:00:00Z",
+      "date": "2026-12-22T13:52+00:00"
+    },
+    {
+      "index": 59,
+      "kind": "reel",
+      "buffer_id": "6b2a80bb4cd842fc46aff058",
+      "due": "2026-12-22T20:00:00Z",
+      "date": "2026-12-22T13:52+00:00"
+    },
+    {
+      "index": null,
+      "kind": "story",
+      "buffer_id": "6b2a80bc819b3ab22ac1b733",
+      "due": "2026-12-22T21:30:00Z",
+      "date": "2026-12-22T13:52+00:00"
     }
   ],
   "carousel_next": 7,
   "story_next": 29,
-  "queue": [
-    {
-      "index": null,
-      "carousel": 6,
-      "image": "images/2026-12-22_1352_c_0.jpg",
-      "images": [
-        "images/2026-12-22_1352_c_0.jpg",
-        "images/2026-12-22_1352_c_1.jpg",
-        "images/2026-12-22_1352_c_2.jpg",
-        "images/2026-12-22_1352_c_3.jpg",
-        "images/2026-12-22_1352_c_4.jpg",
-        "images/2026-12-22_1352_c_5.jpg",
-        "images/2026-12-22_1352_c_9.jpg"
-      ],
-      "kind": "carousel",
-      "caption": "your monday self will thank you ♡ save this\n.\n.\n#overthinking #relatable #mood #tweets #funnytweets #genz #lifequotes #mentalhealth #quotes #relatablequotes",
-      "text": "a gentle sunday reset",
-      "due_local": "2026-12-22T18:00:00+01:00"
-    },
-    {
-      "index": 59,
-      "image": "videos/2026-12-22_1352.mp4",
-      "kind": "reel",
-      "caption": "who else? drop a 🫠 in the comments\n.\n.\n#relatablequotes #mentalhealth #tweets #relatable #relatablememes #selfcare #reminder #relatabletweets #quotes #mood",
-      "text": "small things that make me happy: warm socks, clean sheets, and good texts",
-      "due_local": "2026-12-22T21:00:00+01:00"
-    },
-    {
-      "index": null,
-      "story": 28,
-      "image": "images/2026-12-22_1352_story.jpg",
-      "kind": "story",
-      "caption": "send me a song that feels like a hug",
-      "text": "send me a song that feels like a hug",
-      "due_local": "2026-12-22T22:30:00+01:00"
-    }
-  ],
+  "queue": [],
   "planned_day": "2026-12-22"
 }
