@@ -16,6 +16,7 @@
     guru: { outfit: 'shirt', shirt: '#F4EEE2', collar: '#F4EEE2', bottoms: 'pants', shorts: '#C9B48A', skin: '#E9C2A0', hair: '#E2C07A', hairStyle: 'quiff', glasses: 'sun' },
     clerk: { outfit: 'suit', robe: '#D8B23A', trim: '#2A2218', shirt: '#F4EEE2', skin: '#E9C2A0', hair: '#6A4A2A', hairStyle: 'short' },
     rival: { outfit: 'suit', robe: '#2E3440', trim: '#C9A84A', shirt: '#F4EEE2', skin: '#E9C2A0', hair: '#B8B8C0', hairStyle: 'short' },
+    rivalYoung: { outfit: 'suit', robe: '#2E3440', trim: '#C9A84A', shirt: '#F4EEE2', skin: '#E9C2A0', hair: '#4A3A2A', hairStyle: 'short' },
     okaforYoung: { outfit: 'suit', robe: '#5A4A3A', trim: '#E8DCC0', shirt: '#F4EEE2', skin: '#6E4A33', hair: '#1C1715', hairStyle: 'short' },
   };
   globalThis.CAST = CAST;
@@ -1058,6 +1059,42 @@
     if (m.kind === 'win' && shown >= n) { const hy = Y(data[n - 1].c); ctx.fillStyle = 'rgba(63,217,138,0.16)'; ctx.fillRect(ex, hy, 1000 - ex, ey - hy); tag('+' + m.up + ' PTS', 990, hy - 30, GRN, 'right'); }
     if (o.ask) { const a = clamp(o.ask); ctx.save(); ctx.globalAlpha = a; tag('?', X(m.minI), Y(m.low) + 120, GOLD, 'center', 150); ctx.restore(); }
   }
+  // ---------------- ep20+: black car, two sides of a trade ----------------
+  // long black sedan (Ray's car); x,y = ground centre
+  function blackCar(ctx, x, y, s = 1) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    G.poly(ctx, [[-300, 0], [-300, -80], [-190, -96], [-120, -170], [130, -170], [200, -96], [300, -84], [300, 0]], { fill: '#15171D', lw: 6, seed: 2950, step: 24 });
+    G.poly(ctx, [[-105, -158], [115, -158], [170, -100], [-160, -100]], { fill: '#3A4660', lw: 4, seed: 2951, step: 14 });
+    G.line(ctx, [[5, -158], [5, -100]], { lw: 5, seed: 2952 });
+    G.line(ctx, [[-290, -60], [290, -60]], { color: 'rgba(200,210,230,0.35)', lw: 4, seed: 2953 });
+    G.rrect(ctx, 262, -78, 34, 18, 4, { fill: '#F2E2A0', lw: 3, seed: 2954 });
+    for (const wx of [-180, 180]) { G.ellipse(ctx, wx, 0, 50, 50, { fill: '#0C0C10', lw: 5, seed: 2955 + wx }); G.ellipse(ctx, wx, 0, 22, 22, { fill: '#C9C9D0', lw: 3, seed: 2956 + wx }); }
+    ctx.restore();
+  }
+  // one trade, two sides: o.k (0..1 build-in), o.price, o.reasons (0..1 seller reasons revealed), o.clearing (0..1 clearing house in the middle),
+  // o.hideName (seller name ???), o.title, o.buyer / o.seller labels, o.buySub / o.sellSub, o.buyerWho / o.sellerWho (CAST keys)
+  function twoSides(ctx, t, o = {}) {
+    black(ctx, o.bg || '#101421');
+    const k = clamp(o.k ?? 1), BG = 'Bungee', PM = 'Permanent Marker';
+    const tx = (txt, x, y, sz, col, f = BG, al = 'center') => G.text(ctx, txt, x, y, { size: sz, align: al, baseline: 'middle', fam: f, weight: 400, color: col, maxW: 420 });
+    tx(o.title || 'ONE TRADE', 540, 270, 60, GOLD);
+    const box = (x, col, head, sub, seed, a) => { if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; G.rrect(ctx, x - 210, 400, 420, 380, 24, { fill: '#1A2030', lw: 7, stroke: col, seed }); tx(head, x, 365, 46, col); tx(sub, x, 745, 32, CREAM); ctx.restore(); };
+    box(250, GRN, o.buyer || 'BUYER', o.buySub || 'CLICKS BUY', 2960, clamp(k * 3));
+    box(830, RED, o.seller || 'SELLER', o.hideName ? 'NAME: ???' : (o.sellSub || 'SELLS'), 2961, clamp(k * 3 - 1));
+    if (k > 0.05) P(ctx, o.buyerWho || 'leoWork', 250, 700, { s: 0.62, mood: o.buyerMood || 'neutral', look: 0.5 });
+    if (k > 0.4) { if (o.hideName) { G.ellipse(ctx, 830, 590, 70, 90, { fill: '#2A3040', lw: 5, seed: 2962 }); tx('?', 830, 590, 90, '#9AA3B8'); } else P(ctx, o.sellerWho || 'rival', 830, 700, { s: 0.62, mood: 'smirk', face: -1, look: -0.5 }); }
+    if (k > 0.7) { const a = clamp((k - 0.7) / 0.3); ctx.save(); ctx.globalAlpha = a;
+      const cl = clamp(o.clearing ?? 0);
+      if (cl > 0) { G.rrect(ctx, 400, 860, 280, 130, 16, { fill: '#2D4A6E', lw: 6, seed: 2963 }); tx('CLEARING', 540, 905, 34, CREAM); tx('HOUSE', 540, 950, 34, CREAM);
+        G.line(ctx, [[250, 790], [400, 920]], { color: GRN, lw: 7, seed: 2964 }); G.line(ctx, [[830, 790], [680, 920]], { color: RED, lw: 7, seed: 2965 }); }
+      else { G.line(ctx, [[460, 590], [620, 590]], { color: CREAM, lw: 8, seed: 2966 }); G.poly(ctx, [[600, 565], [640, 590], [600, 615]], { fill: CREAM, lw: 0, seed: 2967, step: 8 }); }
+      G.rrect(ctx, 380, cl > 0 ? 1010 : 860, 320, 100, 50, { fill: '#F4EEE2', lw: 6, seed: 2968 });
+      tx(o.price || 'ONE PRICE', 540, (cl > 0 ? 1010 : 860) + 52, 40, INK);
+      ctx.restore(); }
+    const R = o.reasonList || ['KNOWS MORE?', 'HEDGING?', 'GETTING OUT?', 'STOP GOT HIT?'], rk = clamp(o.reasons ?? 0);
+    R.forEach((r, i) => { if (i >= Math.floor(R.length * rk + 0.001)) return; tx(r, 830, 1030 + i * 62, 40, i === o.hiReason ? GOLD : CREAM, PM); });
+    if (rk > 0) tx('WHY SELL TO ME?', 300, 1060, 44, GOLD, PM);
+  }
   // run(SEQ, ep, { next: 'cliffhanger question for the end card' })  (the option is new; old films still work)
   const run = (SEQ, ep, o = {}) => {
     const S = globalThis.SCORE;
@@ -1086,5 +1123,6 @@
     ecg, hospital, bedFront, envelope, soupPot,
     letter, orderEntry, payoutPanel,
     groceryBag, bankPhone, fridge,
-    creditCard, ledger, mkNoStop, NS_WIN, NS_LOSE, noStopScreen };
+    creditCard, ledger, mkNoStop, NS_WIN, NS_LOSE, noStopScreen,
+    blackCar, twoSides };
 })();
