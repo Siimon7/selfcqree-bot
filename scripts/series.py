@@ -69,6 +69,8 @@ def publish():
         fail("V Bufferju ni novega Instagram ali YouTube kanala za zgodbe.")
 
     due = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=5)).isoformat(timespec="seconds").replace("+00:00", "Z")
+    if (ep.get("due") or "") > due:  # neobvezno: točen čas objave v UTC, npr. "2026-12-22T16:00:00Z"
+        due = ep["due"]
     base = {"schedulingType": "automatic", "mode": "customScheduled", "dueAt": due, "assets": [{"video": {"url": url}}]}
     caption = ep.get("caption") or f"{ep['hook']}\n\n{ep['title']}\n{ep['question']} 👇\nFollow so you don't miss the next episode.\n.\n.\n{HASHTAGS}"
     done = {}
