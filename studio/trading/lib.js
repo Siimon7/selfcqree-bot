@@ -1095,6 +1095,51 @@
     R.forEach((r, i) => { if (i >= Math.floor(R.length * rk + 0.001)) return; tx(r, 830, 1030 + i * 62, 40, i === o.hiReason ? GOLD : CREAM, PM); });
     if (rk > 0) tx('WHY SELL TO ME?', 300, 1060, 44, GOLD, PM);
   }
+
+  // ---------------- ep21+: contract tiles, cardboard math, incoming call ----------------
+  // n micro-contract tiles in a grid (k = 0..1 revealed). o: title, sub, col, cols, foot
+  function microsGrid(ctx, t, n, k = 1, o = {}) {
+    black(ctx, o.bg || '#0E1118');
+    const BG = { align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400 };
+    G.text(ctx, o.title || n + ' MICROS', 490, 320, { ...BG, size: 64, color: o.col || CREAM, maxW: 900 });
+    if (o.sub) G.text(ctx, o.sub, 490, 400, { ...BG, size: 36, color: '#9AA3B8', maxW: 880 });
+    const cols = o.cols || (n <= 3 ? 3 : 6), tw = n <= 3 ? 220 : 120, th = n <= 3 ? 280 : 120, gap = n <= 3 ? 40 : 16;
+    const rows = Math.ceil(n / cols), x0 = 490 - (cols * tw + (cols - 1) * gap) / 2, y0 = n <= 3 ? 560 : 500, m = Math.ceil(n * clamp(k) - 0.001);
+    for (let i = 0; i < m; i++) { const cx = x0 + (i % cols) * (tw + gap), cy = y0 + Math.floor(i / cols) * (th + gap);
+      G.rrect(ctx, cx, cy, tw, th, 12, { fill: '#1C2230', lw: 5, stroke: o.col || GRN, seed: 3100 + i });
+      G.text(ctx, 'MNQ', cx + tw / 2, cy + th / 2, { ...BG, size: n <= 3 ? 50 : 28, color: o.col || GRN }); }
+    if (o.foot && k >= 1) G.text(ctx, o.foot, 490, y0 + rows * (th + gap) + 70, { ...BG, size: 58, color: o.footCol || CREAM, stroke: INK, strokeW: 8, maxW: 900 });
+  }
+  // cardboard sheet in the break room with marker rows: rows = [[text, color?, size?]], show = rows visible, write = 0..1 of the last row
+  function cardMath(ctx, t, rows, o = {}) {
+    warehouse(ctx, t); dim(ctx, 0.35);
+    ctx.save(); ctx.translate(520, 780); ctx.rotate(-0.012);
+    G.rrect(ctx, -460, -500, 920, 1000, 8, { fill: '#C49A68', lw: 7, seed: 3120, hatch: { color: 'rgba(90,55,20,0.14)', gap: 16, angle: 0.05 } });
+    G.rrect(ctx, -460, -500, 920, 70, 4, { fill: '#B48A58', lw: 5, seed: 3121 });
+    const PM = { baseline: 'middle', fam: 'Permanent Marker', weight: 400 };
+    G.text(ctx, o.title || 'TEN TIMES?', 0, -380, { ...PM, size: 74, align: 'center', color: '#1B1B26' });
+    const show = o.show ?? rows.length, wr = clamp(o.write ?? 1), gap = o.gap || 96;
+    rows.forEach(([txt, col, sz], i) => { if (i >= show) return; const part = i === show - 1 ? txt.slice(0, Math.ceil(txt.length * wr)) : txt;
+      G.text(ctx, part, -400, -260 + i * gap, { ...PM, size: sz || 50, color: col || '#1B1B26', maxW: 800 }); });
+    if (o.circle !== undefined && o.circle > 0) { const yy = -260 + o.circleRow * gap; ctx.strokeStyle = '#B0283A'; ctx.lineWidth = 8; ctx.beginPath();
+      ctx.ellipse(o.circleX ?? 0, yy, o.circleW || 420, 58, -0.04, -Math.PI / 2, -Math.PI / 2 + clamp(o.circle) * Math.PI * 2); ctx.stroke(); }
+    ctx.restore();
+  }
+  // phone ringing with an incoming call; o.name, o.sub, o.ring (true = pulsing), o.time
+  function callScreen(ctx, t, o = {}) {
+    black(ctx, '#0B0E16');
+    phone(ctx, 540, 800, 1.35, (c) => {
+      const g = c.createLinearGradient(0, -430, 0, 430); g.addColorStop(0, '#1E2638'); g.addColorStop(1, '#0E1118'); c.fillStyle = g; c.fillRect(-205, -430, 410, 860);
+      const BG = { align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400 };
+      if (o.time) G.text(c, o.time, 0, -380, { ...BG, size: 26, color: '#9AA3B8' });
+      const pulse = o.ring ? 1 + 0.08 * Math.sin(t * 14) : 1;
+      G.ellipse(c, 0, -170, 80 * pulse, 80 * pulse, { fill: '#2E3440', lw: 5, seed: 3130 });
+      G.text(c, (o.name || 'RAY').slice(0, 1), 0, -168, { ...BG, size: 80, color: GOLD });
+      G.text(c, o.name || 'RAY DELANEY', 0, -40, { ...BG, size: 36, color: CREAM, maxW: 380 });
+      G.text(c, o.sub || 'INCOMING CALL', 0, 10, { ...BG, size: 22, color: '#9AA3B8' });
+      G.ellipse(c, -100, 300, 46, 46, { fill: '#C0392B', lw: 4, seed: 3131 }); G.ellipse(c, 100, 300, 46, 46, { fill: '#2E7D4F', lw: 4, seed: 3132 });
+    });
+  }
   // run(SEQ, ep, { next: 'cliffhanger question for the end card' })  (the option is new; old films still work)
   const run = (SEQ, ep, o = {}) => {
     const S = globalThis.SCORE;
@@ -1124,5 +1169,6 @@
     letter, orderEntry, payoutPanel,
     groceryBag, bankPhone, fridge,
     creditCard, ledger, mkNoStop, NS_WIN, NS_LOSE, noStopScreen,
-    blackCar, twoSides };
+    blackCar, twoSides,
+    microsGrid, cardMath, callScreen };
 })();
