@@ -619,37 +619,24 @@
       "buffer_id": "6b2a80bc819b3ab22ac1b733",
       "due": "2026-12-22T21:30:00Z",
       "date": "2026-12-22T13:52+00:00"
+    },
+    {
+      "index": null,
+      "kind": "carousel",
+      "buffer_id": "6b2bce42dc3288a8c341a9ea",
+      "due": "2026-12-23T17:00:00Z",
+      "date": "2026-12-23T13:36+00:00"
+    },
+    {
+      "index": 60,
+      "kind": "reel",
+      "buffer_id": "6b2bce43dc3288a8c341a9ef",
+      "due": "2026-12-23T20:00:00Z",
+      "date": "2026-12-23T13:36+00:00"
     }
   ],
   "carousel_next": 8,
   "story_next": 29,
-  "queue": [
-    {
-      "index": null,
-      "carousel": 7,
-      "image": "images/2026-12-23_1335_c_0.jpg",
-      "images": [
-        "images/2026-12-23_1335_c_0.jpg",
-        "images/2026-12-23_1335_c_1.jpg",
-        "images/2026-12-23_1335_c_2.jpg",
-        "images/2026-12-23_1335_c_3.jpg",
-        "images/2026-12-23_1335_c_4.jpg",
-        "images/2026-12-23_1335_c_5.jpg",
-        "images/2026-12-23_1335_c_9.jpg"
-      ],
-      "kind": "carousel",
-      "caption": "naming the trap is half the battle. which one do you fall into most?\n.\n.\n#funnytweets #relatable #genz #feelings #relatablememes #selfcare #mentalhealth #mood #reminder #lifequotes",
-      "text": "thinking traps your brain loves",
-      "due_local": "2026-12-23T18:00:00+01:00"
-    },
-    {
-      "index": 60,
-      "image": "videos/2026-12-23_1335.mp4",
-      "kind": "reel",
-      "caption": "is it just me or…? tell me in the comments\n.\n.\n#selfcare #feelings #relatablememes #lifequotes #mood #tweets #funnytweets #overthinking #relatable #quotes",
-      "text": "i wish i could get a refund on all the times i was nice to people who didn't deserve it",
-      "due_local": "2026-12-23T21:00:00+01:00"
-    }
-  ],
+  "queue": [],
   "planned_day": "2026-12-23"
 }
