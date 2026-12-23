@@ -290,7 +290,7 @@
       G.text(ctx, 'WANT TO TRY A CHALLENGE?', 490, 935, { size: 34, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: CREAM });
       G.text(ctx, 'TOPSTEP CODE', 490, 995, { size: 36, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: '#9AA3B8' });
       G.text(ctx, 'SIIMKE', 490, 1075, { size: 104, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: GOLD, stroke: INK, strokeW: 10 });
-      G.text(ctx, 'discount on your first account · referral code', 490, 1160, { size: 28, align: 'center', baseline: 'middle', fam: 'Inter', weight: 600, color: '#C9C2D6' });
+      G.text(ctx, '50% off your first purchase · referral code', 490, 1160, { size: 28, align: 'center', baseline: 'middle', fam: 'Inter', weight: 600, color: '#C9C2D6' });
       G.text(ctx, 'Fictional story. Not financial advice.', 490, 1460, { size: 34, align: 'center', fam: 'Inter', weight: 600, color: '#9AA3B8' });
       G.text(ctx, 'Trading involves substantial risk of loss.', 490, 1505, { size: 34, align: 'center', fam: 'Inter', weight: 600, color: '#9AA3B8' });
     }
