@@ -1,5 +1,5 @@
 {
-  "next": 61,
+  "next": 62,
   "pending": null,
   "history": [
     {
@@ -635,8 +635,44 @@
       "date": "2026-12-23T13:36+00:00"
     }
   ],
-  "carousel_next": 8,
-  "story_next": 29,
-  "queue": [],
-  "planned_day": "2026-12-23"
+  "carousel_next": 9,
+  "story_next": 30,
+  "queue": [
+    {
+      "index": null,
+      "carousel": 8,
+      "image": "images/2026-12-24_1341_c_0.jpg",
+      "images": [
+        "images/2026-12-24_1341_c_0.jpg",
+        "images/2026-12-24_1341_c_1.jpg",
+        "images/2026-12-24_1341_c_2.jpg",
+        "images/2026-12-24_1341_c_3.jpg",
+        "images/2026-12-24_1341_c_4.jpg",
+        "images/2026-12-24_1341_c_5.jpg",
+        "images/2026-12-24_1341_c_9.jpg"
+      ],
+      "kind": "carousel",
+      "caption": "it's slow, but it's happening ♡\n.\n.\n#relatabletweets #tweets #overthinking #relatablequotes #reminder #relatable #relatablememes #mentalhealth #selfcare #lifequotes",
+      "text": "you're healing if",
+      "due_local": "2026-12-24T18:00:00+01:00"
+    },
+    {
+      "index": 61,
+      "image": "videos/2026-12-24_1341.mp4",
+      "kind": "reel",
+      "caption": "what's your version of this? comment below ⬇️\n.\n.\n#relatablememes #relatabletweets #mood #overthinking #selfcare #reminder #relatable #tweets #lifequotes #quotes",
+      "text": "i think everyone deserves someone who gets excited to hear about their day",
+      "due_local": "2026-12-24T21:00:00+01:00"
+    },
+    {
+      "index": null,
+      "story": 29,
+      "image": "images/2026-12-24_1341_story.jpg",
+      "kind": "story",
+      "caption": "what are you grateful for right now?",
+      "text": "what are you grateful for right now?",
+      "due_local": "2026-12-24T22:30:00+01:00"
+    }
+  ],
+  "planned_day": "2026-12-24"
 }
