@@ -1140,6 +1140,103 @@
       G.ellipse(c, -100, 300, 46, 46, { fill: '#C0392B', lw: 4, seed: 3131 }); G.ellipse(c, 100, 300, 46, 46, { fill: '#2E7D4F', lw: 4, seed: 3132 });
     });
   }
+
+  // ---------------- ep22+: opening range (high/low of the first 15 minutes), cardboard box sketch, R journal ----------------
+  // kind: 'trend' (break above, keeps going), 'fake' (pokes above, falls back inside and down), 'wide' (huge box, chop inside),
+  // 'down' (breaks below, then chops back), 'crash' (first minute falls more than a normal day). nb = candles in the box (9:30-9:45).
+  function mkOR(seed, kind) {
+    const nb = 8, n = 46;
+    const S = {
+      trend: { lo: 0.40, hi: 0.52, P: [[0, 0.46], [0.17, 0.47], [0.24, 0.5], [0.3, 0.58], [0.38, 0.56], [0.5, 0.66], [0.58, 0.63], [0.75, 0.78], [1, 0.9]] },
+      fake: { lo: 0.42, hi: 0.54, P: [[0, 0.48], [0.17, 0.49], [0.3, 0.52], [0.42, 0.61], [0.5, 0.53], [0.6, 0.46], [0.75, 0.38], [1, 0.3]] },
+      wide: { lo: 0.22, hi: 0.76, P: [[0, 0.5], [0.06, 0.74], [0.12, 0.25], [0.17, 0.6], [0.3, 0.4], [0.45, 0.62], [0.6, 0.38], [0.8, 0.58], [1, 0.47]] },
+      down: { lo: 0.46, hi: 0.58, P: [[0, 0.52], [0.17, 0.5], [0.28, 0.47], [0.36, 0.38], [0.45, 0.44], [0.55, 0.5], [0.7, 0.45], [0.85, 0.52], [1, 0.49]] },
+      crash: { lo: 0.62, hi: 0.9, P: [[0, 0.88], [0.025, 0.62], [0.08, 0.5], [0.15, 0.4], [0.3, 0.3], [0.5, 0.2], [0.7, 0.14], [1, 0.08]] },
+    }[kind];
+    const d = pathData(seed, n, kp(S.P), kind === 'crash' ? 0.02 : 0.016);
+    if (kind !== 'crash') {
+      for (let i = 0; i < nb; i++) { const c = d[i]; for (const f of ['o', 'c', 'h', 'l']) c[f] = clamp(c[f], S.lo, S.hi); }
+      d[2].h = S.hi; d[5].l = S.lo; if (kind === 'wide') { d[3].h = S.hi; d[6].l = S.lo; }
+    } else { d[0].o = 0.9; d[0].h = 0.9; d[0].c = 0.64; d[0].l = 0.62; d[0].v = 9; }
+    for (let i = 1; i < n; i++) { d[i].o = d[i - 1].c; d[i].h = Math.max(d[i].h, d[i].o, d[i].c); d[i].l = Math.min(d[i].l, d[i].o, d[i].c); }
+    const mid = (S.lo + S.hi) / 2;
+    let bi = -1; for (let i = nb; i < n; i++) { if (kind === 'down' ? d[i].c < S.lo - 0.01 : d[i].c > S.hi + 0.01) { bi = i; break; } }
+    const side = kind === 'down' ? 'short' : 'long', entry = bi >= 0 ? d[bi].c : 0, stop = mid, risk = Math.abs(entry - stop);
+    const target = side === 'long' ? entry + 2 * risk : entry - 2 * risk;
+    let hitI = -1, hit = '';
+    if (bi >= 0 && kind !== 'wide' && kind !== 'crash') for (let i = bi + 1; i < n; i++) {
+      const tgt = side === 'long' ? d[i].h >= target : d[i].l <= target, st = side === 'long' ? d[i].l <= stop : d[i].h >= stop;
+      if (st) { hitI = i; hit = 'stop'; break; } if (tgt) { hitI = i; hit = 'target'; break; } }
+    const view = { trend: [0.3, 0.95], fake: [0.2, 0.78], wide: [0.15, 0.85], down: [0.3, 0.68], crash: [0, 1] }[kind];
+    return { d, nb, lo: S.lo, hi: S.hi, mid, bi, side, entry, stop, target, hitI, hit, kind, view };
+  }
+  const OR_TREND = mkOR(2201, 'trend'), OR_FAKE = mkOR(2202, 'fake'), OR_WIDE = mkOR(2203, 'wide'), OR_DOWN = mkOR(2204, 'down'), OR_CRASH = mkOR(2205, 'crash'), OR_TREND2 = mkOR(2207, 'trend');
+  // o: m, k (0..1 candles shown), box (0..1 box draw), lines (extend high/low), brk (mark breakout), trade (entry/stop/target), width ('80 PTS'), title, pnl, fakeTag
+  function orScreen(ctx, t, o) {
+    const m = o.m || OR_TREND, full = m.d.length, k = clamp(o.k ?? 1), shown = Math.max(1, Math.floor(full * k));
+    // zoom: o.span = candles across the screen (default all), o.view = [vmin, vmax] price window (default per kind)
+    const n = o.span || full, [v0, v1] = o.view || m.view, V = (v) => (v - v0) / (v1 - v0);
+    const data = m.d.slice(0, n).map((c) => ({ o: clamp(V(c.o), 0.005, 0.995), c: clamp(V(c.c), 0.005, 0.995), h: clamp(V(c.h), 0.005, 0.995), l: clamp(V(c.l), 0.005, 0.995), v: c.v }));
+    screen(ctx, t, { data, upto: Math.min(1, shown / n + 1e-6), title: o.title || '', titleCol: o.titleCol || GOLD, pnl: o.pnl, sym: o.sym });
+    const X = (i) => 80 + i * (920 / n) + 920 / n / 2, Y = (v) => 340 + 760 * (1 - V(v));
+    ctx.save(); ctx.beginPath(); ctx.rect(60, 310, 960, 910); ctx.clip();
+    const tag = (txt, x, y, col, al = 'center', sz = 30) => G.text(ctx, txt, x, y, { size: sz, align: al, baseline: 'middle', fam: 'Bungee', weight: 400, color: col, stroke: INK, strokeW: 6 });
+    const bk = clamp(o.box ?? 0);
+    if (bk > 0 && m.kind !== 'crash') {
+      const x0 = X(0) - 920 / n / 2, x1 = X(m.nb - 1) + 920 / n / 2, y0 = Y(m.hi), y1 = Y(m.lo);
+      ctx.save(); ctx.globalAlpha = bk; ctx.fillStyle = 'rgba(242,184,75,0.16)'; ctx.fillRect(x0, y0, (x1 - x0), y1 - y0);
+      ctx.strokeStyle = GOLD; ctx.lineWidth = 5; ctx.strokeRect(x0, y0, (x1 - x0) * Math.min(1, bk * 1.4), y1 - y0); ctx.restore();
+      tag('9:30', x0 + 6, y1 + 40, '#9AA3B8', 'left', 26); tag('9:45', x1, y1 + 40, '#9AA3B8', 'center', 26);
+      if (o.lines !== false && bk >= 1) { ctx.setLineDash([14, 10]); ctx.lineWidth = 4;
+        for (const [lv, col, txt] of [[m.hi, GRN, 'HIGH'], [m.lo, RED, 'LOW']]) { ctx.strokeStyle = col; ctx.beginPath(); ctx.moveTo(x1, Y(lv)); ctx.lineTo(1000, Y(lv)); ctx.stroke(); tag(txt, 990, Y(lv) + (txt === 'HIGH' ? -26 : 30), col, 'right', 26); }
+        ctx.setLineDash([]); }
+      if (o.width) { tag(o.width, (x0 + x1) / 2 + 150, (y0 + y1) / 2, GOLD, 'left', 40); ctx.strokeStyle = GOLD; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x1 + 30, y0 + 6); ctx.lineTo(x1 + 30, y1 - 6); ctx.stroke(); }
+    }
+    if (o.brk && m.bi >= 0 && shown > m.bi) { G.ellipse(ctx, X(m.bi), Y(m.d[m.bi].c), 38, 38, { fill: 'rgba(0,0,0,0)', stroke: CREAM, lw: 6, seed: 2210 }); tag('BREAKOUT', X(m.bi), Y(m.d[m.bi].c) + (m.side === 'short' ? 70 : -70), CREAM); }
+    if (o.trade && m.bi >= 0 && shown > m.bi) {
+      const ex = X(m.bi), hl = (lv, col, txt) => { ctx.setLineDash([16, 10]); ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(ex, Y(lv)); ctx.lineTo(1000, Y(lv)); ctx.stroke(); ctx.setLineDash([]); tag(txt, 990, Y(lv) - 24, col, 'right'); };
+      hl(m.stop, RED, 'STOP · MIDDLE'); hl(m.target, GRN, 'TARGET 2R');
+      G.ellipse(ctx, ex, Y(m.entry), 18, 18, { fill: m.side === 'short' ? RED : GRN, lw: 4, seed: 2211 });
+      if (m.hitI >= 0 && shown > m.hitI) { const yy = m.hit === 'target' ? m.target : m.stop; G.ellipse(ctx, X(m.hitI), Y(yy), 34, 34, { fill: 'rgba(0,0,0,0)', stroke: m.hit === 'target' ? GRN : RED, lw: 6, seed: 2212 });
+        tag(m.hit === 'target' ? '+2R' : '-1R', Math.min(900, X(m.hitI) + 70), Y(yy) + (m.hit === 'target' ? -50 : 60), m.hit === 'target' ? GRN : RED, 'center', 40); }
+    }
+    if (o.fakeTag && shown > m.bi + 3 && m.bi >= 0) tag('BACK INSIDE', X(Math.min(n - 4, m.bi + 6)), Y(m.mid) + 90, RED, 'center', 34);
+    ctx.restore();
+  }
+  // marker sketch of an opening-range box on cardboard. k = 0..1: squiggle, then box, then labels
+  function orCard(ctx, t, k = 1, o = {}) {
+    warehouse(ctx, t); dim(ctx, 0.3);
+    ctx.save(); ctx.translate(540, 760); ctx.rotate(-0.015);
+    G.rrect(ctx, -460, -440, 920, 880, 8, { fill: '#C49A68', lw: 7, seed: 2220, hatch: { color: 'rgba(90,55,20,0.14)', gap: 16, angle: 0.05 } });
+    G.rrect(ctx, -460, -440, 920, 70, 4, { fill: '#B48A58', lw: 5, seed: 2221 });
+    const PM = { baseline: 'middle', fam: 'Permanent Marker', weight: 400 }, kk = clamp(k);
+    G.text(ctx, o.title || 'OPENING RANGE', 0, -300, { ...PM, size: 70, align: 'center', color: '#1B1B26' });
+    const f = (u) => u < 0.3 ? 60 * Math.sin(u * 60) * (1 - u) : (o.fake ? (u < 0.5 ? -60 - (u - 0.3) * 400 : -140 + (u - 0.5) * 700) : -60 - (u - 0.3) * 380);
+    const pts = []; const nn = 70; for (let i = 0; i <= nn * Math.min(1, kk * 2); i++) { const u = i / nn; pts.push([-400 + u * 800, 140 + f(u)]); }
+    if (pts.length > 1) G.line(ctx, pts, { lw: 9, color: '#1B1B26', seed: 2222 });
+    const bk = clamp((kk - 0.4) / 0.3);
+    if (bk > 0) { G.rrect(ctx, -400, 70, 240 * bk, 140, 4, { fill: 'rgba(242,184,75,0.0)', stroke: '#B0283A', lw: 9, seed: 2223 }); }
+    if (kk > 0.75) { G.text(ctx, 'HIGH', -150, 60, { ...PM, size: 40, color: '#1E5A32' }); G.text(ctx, 'LOW', -150, 230, { ...PM, size: 40, color: '#8A1E1E' }); G.text(ctx, '9:30-9:45', -400, 290, { ...PM, size: 40, color: '#1B1B26' }); }
+    ctx.restore();
+  }
+  // notebook page with a week in R: rows = [[day, text, r|null]]; k = rows shown
+  function rWeek(ctx, t, rows, k = 1, o = {}) {
+    black(ctx, o.bg || '#16130F');
+    ctx.save(); ctx.translate(500, 800); ctx.rotate(-0.015);
+    G.rrect(ctx, -420, -520, 840, 1040, 10, { fill: '#F4EEE2', lw: 7, seed: 2230 });
+    for (let q = 0; q < 16; q++) G.line(ctx, [[-380, -380 + q * 60], [380, -380 + q * 60]], { color: 'rgba(80,120,200,0.28)', lw: 2, seed: 2231 + q });
+    const PM = { baseline: 'middle', fam: 'Permanent Marker', weight: 400 };
+    G.text(ctx, o.title || 'OPENING RANGE · PAPER', 0, -450, { ...PM, size: 54, align: 'center', color: INK, maxW: 780 });
+    const m = Math.ceil(rows.length * clamp(k) - 0.001), gap = 120;
+    rows.slice(0, m).forEach(([d, txt, r], i) => { const yy = -310 + i * gap;
+      G.text(ctx, d, -370, yy, { ...PM, size: 46, color: INK }); G.text(ctx, txt, -230, yy, { ...PM, size: 36, color: '#5A5A70', maxW: 420 });
+      G.text(ctx, r === null ? '—' : (r > 0 ? '+' : '') + r + 'R', 370, yy, { ...PM, size: 52, align: 'right', color: r === null ? '#5A5A70' : r < 0 ? '#B0283A' : '#1E7A44' }); });
+    if (o.total && m >= rows.length) { const tot = rows.reduce((a, r) => a + (r[2] || 0), 0), yy = -310 + rows.length * gap;
+      G.line(ctx, [[-380, yy - 50], [380, yy - 50]], { color: INK, lw: 6, seed: 2250 });
+      G.text(ctx, 'WEEK', -370, yy + 10, { ...PM, size: 54, color: INK }); G.text(ctx, (tot > 0 ? '+' : '') + tot + 'R', 370, yy + 10, { ...PM, size: 64, align: 'right', color: tot < 0 ? '#B0283A' : '#1E7A44' });
+      if (o.note) G.text(ctx, o.note, 0, yy + 120, { ...PM, size: 44, align: 'center', color: '#1E3A8A', maxW: 760 }); }
+    ctx.restore();
+  }
   // run(SEQ, ep, { next: 'cliffhanger question for the end card' })  (the option is new; old films still work)
   const run = (SEQ, ep, o = {}) => {
     const S = globalThis.SCORE;
@@ -1170,5 +1267,6 @@
     groceryBag, bankPhone, fridge,
     creditCard, ledger, mkNoStop, NS_WIN, NS_LOSE, noStopScreen,
     blackCar, twoSides,
-    microsGrid, cardMath, callScreen };
+    microsGrid, cardMath, callScreen,
+    mkOR, OR_TREND, OR_TREND2, OR_FAKE, OR_WIDE, OR_DOWN, OR_CRASH, orScreen, orCard, rWeek };
 })();
