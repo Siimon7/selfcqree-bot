@@ -11,6 +11,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        timeout-minutes: 3
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            /scripts/
+            /series/*.json
+            /series/trading/ep23clip.mp4
+            /series/trading/ep21.mp4
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
