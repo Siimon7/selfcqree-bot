@@ -1237,6 +1237,73 @@
       if (o.note) G.text(ctx, o.note, 0, yy + 120, { ...PM, size: 44, align: 'center', color: '#1E3A8A', maxW: 760 }); }
     ctx.restore();
   }
+  // ---------------- ep23+: order-book spread, slippage through a stop, TV set ----------------
+  // order book around the price: asks (sell orders) above, bids (buy orders) below. o.ticks = spread in ticks (1..12),
+  // o.thin (0..1: fewer orders waiting, empty levels), o.title, o.note
+  function spreadLadder(ctx, t, o = {}) {
+    black(ctx, '#0E1118');
+    const BG = { baseline: 'middle', fam: 'Bungee', weight: 400 }, ticks = Math.max(1, Math.round(o.ticks ?? 1)), thin = clamp(o.thin ?? 0);
+    G.text(ctx, o.title || 'ORDER BOOK · NQ', 490, 300, { ...BG, size: 40, align: 'center', color: GOLD, maxW: 860 });
+    G.text(ctx, 'SELL ORDERS', 250, 370, { ...BG, size: 26, align: 'center', color: RED }); G.text(ctx, 'BUY ORDERS', 730, 370, { ...BG, size: 26, align: 'center', color: GRN });
+    const rows = 16, rh = 44, y0 = 410, mid = rows / 2, gapRows = Math.min(ticks - 1, 10);
+    for (let r = 0; r < rows; r++) {
+      const y = y0 + r * rh, ask = r < mid, dist = ask ? mid - 1 - r : r - mid;
+      const inGap = dist < Math.ceil(gapRows / 2), price = (ask ? '+' : '-') + ((dist + 1) * 0.25).toFixed(2);
+      G.text(ctx, price, 490, y + rh / 2, { ...BG, size: 22, align: 'center', color: '#5A6278' });
+      if (inGap) continue;
+      const hsh = Math.abs(Math.sin(r * 12.9898 + 3.1)) , empty = thin > 0 && hsh < thin * 0.6; if (empty) continue;
+      const size = Math.round((8 + 30 * hsh) * (1 - 0.8 * thin)), w = 14 + size * 9;
+      ctx.fillStyle = ask ? 'rgba(255,77,94,0.55)' : 'rgba(63,217,138,0.55)';
+      if (ask) ctx.fillRect(420 - w, y + 6, w, rh - 12); else ctx.fillRect(560, y + 6, w, rh - 12);
+      G.text(ctx, String(size), ask ? 400 - w : 580 + w, y + rh / 2, { ...BG, size: 22, align: ask ? 'right' : 'left', color: CREAM });
+    }
+    const yA = y0 + (mid - Math.ceil(gapRows / 2)) * rh, yB = y0 + (mid + Math.ceil(gapRows / 2)) * rh;
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(860, yA); ctx.lineTo(890, yA); ctx.lineTo(890, Math.max(yB, yA + 8)); ctx.lineTo(860, Math.max(yB, yA + 8)); ctx.stroke();
+    G.text(ctx, 'SPREAD', 490, 1150, { ...BG, size: 34, align: 'center', color: '#9AA3B8' });
+    G.text(ctx, ticks + (ticks === 1 ? ' TICK' : ' TICKS'), 490, 1220, { ...BG, size: 70, align: 'center', color: ticks > 2 ? RED : GRN, stroke: INK, strokeW: 8 });
+    if (o.note) G.text(ctx, o.note, 490, 1100, { ...BG, size: 30, align: 'center', color: CREAM, maxW: 860 });
+  }
+  // a long after a sweep & reclaim in a falling market, then price gaps THROUGH the stop: stop -10 pts, fill -16.
+  // o: k (candles 0..1), trade (entry/stop/target), fill (fill marker + slippage band), title
+  const SLIP = (() => {
+    const n = 46, PT = 0.011, d = pathData(2301, n, kp([[0, 0.95], [0.2, 0.8], [0.4, 0.58], [0.5, 0.48], [0.53, 0.4], [0.65, 0.18], [1, 0.04]]), 0.012);
+    const E = 0.46, SL = E - 10 * PT, FILL = E - 16 * PT, TG = E + 20 * PT, ei = 25;
+    d[24] = { o: d[23].c, h: d[23].c + 0.01, l: SL + 0.006, c: SL + 0.03, v: 5 };
+    d[25] = { o: SL + 0.03, h: E + 0.012, l: SL + 0.02, c: E, v: 4 };
+    d[26] = { o: E, h: E + 0.015, l: E - 0.02, c: E - 0.012, v: 3 };
+    d[27] = { o: FILL + 0.006, h: FILL + 0.01, l: FILL - 0.08, c: FILL - 0.06, v: 9 };
+    for (let i = 28; i < n; i++) { d[i].o = d[i - 1].c; d[i].c = Math.min(d[i].c, d[i].o + 0.02); d[i].h = Math.max(d[i].h, d[i].o, d[i].c); d[i].l = Math.min(d[i].l, d[i].o, d[i].c); }
+    for (let i = 1; i < 24; i++) { d[i].o = d[i - 1].c; d[i].h = Math.max(d[i].h, d[i].o, d[i].c); d[i].l = Math.min(d[i].l, d[i].o, d[i].c); }
+    return { d, n, E, SL, FILL, TG, ei, PT };
+  })();
+  function slipScreen(ctx, t, o = {}) {
+    const m = SLIP, k = clamp(o.k ?? 1), shown = Math.max(1, Math.floor(m.n * k));
+    screen(ctx, t, { data: m.d, upto: k, title: o.title || '', titleCol: o.titleCol || GOLD, pnl: o.pnl });
+    const X = (i) => 80 + i * (920 / m.n) + 920 / m.n / 2, Y = (v) => 340 + 760 * (1 - v);
+    const tag = (txt, x, y, col, al = 'center', sz = 30) => G.text(ctx, txt, x, y, { size: sz, align: al, baseline: 'middle', fam: 'Bungee', weight: 400, color: col, stroke: INK, strokeW: 6 });
+    if (o.sweep && shown > 25) { G.ellipse(ctx, X(24), Y(m.d[24].l), 34, 34, { fill: 'rgba(0,0,0,0)', stroke: GOLD, lw: 6, seed: 2302 }); tag('SWEEP', X(24) - 10, Y(m.d[24].l) + 62, GOLD); tag('RECLAIM', X(25) + 10, Y(m.E) - 70, CREAM); }
+    if (!o.trade || shown <= m.ei) return;
+    const ex = X(m.ei), hl = (lv, col, txt, dy = -24) => { ctx.setLineDash([16, 10]); ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(ex, Y(lv)); ctx.lineTo(1000, Y(lv)); ctx.stroke(); ctx.setLineDash([]); tag(txt, 990, Y(lv) + dy, col, 'right'); };
+    hl(m.TG, GRN, 'TARGET 2R'); hl(m.SL, RED, 'STOP -10 PTS');
+    G.ellipse(ctx, ex, Y(m.E), 18, 18, { fill: GRN, lw: 4, seed: 2303 }); tag('LONG · 1 MICRO', ex, Y(m.E) - 120, CREAM, 'center', 26);
+    if (o.fill && shown > 27) { const fy = Y(m.FILL);
+      ctx.fillStyle = 'rgba(255,77,94,0.22)'; ctx.fillRect(X(27) - 30, Y(m.SL), 1000 - X(27) + 30, fy - Y(m.SL));
+      ctx.strokeStyle = RED; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(X(27) - 30, fy); ctx.lineTo(1000, fy); ctx.stroke();
+      G.ellipse(ctx, X(27), fy, 20, 20, { fill: RED, lw: 4, seed: 2304 }); tag('FILLED -16 PTS', 990, fy + 34, RED, 'right');
+      if (o.fill > 1) tag('SLIPPAGE: 6', 640, (Y(m.SL) + fy) / 2 + 110, GOLD, 'center', 40); }
+  }
+  // small TV on a stand with a red headline; x,y = centre of the screen
+  function tvSet(ctx, t, x, y, s = 1, text = 'MARKETS FALL') {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    G.rrect(ctx, -170, -110, 340, 220, 14, { fill: '#1A1C24', lw: 6, seed: 2310 });
+    ctx.fillStyle = '#2A0E14'; ctx.fillRect(-150, -92, 300, 184);
+    ctx.fillStyle = '#B0283A'; ctx.fillRect(-150, 30, 300, 50);
+    G.text(ctx, text, 0, 56, { size: 24, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: CREAM, maxW: 280 });
+    const pts = []; for (let i = 0; i <= 20; i++) pts.push([-130 + i * 13, -70 + i * 4.5 + 10 * Math.sin(i * 1.7 + t * 2)]);
+    G.line(ctx, pts, { color: RED, lw: 5, seed: 2311 });
+    G.line(ctx, [[-40, 110], [-70, 160]], { lw: 6, seed: 2312 }); G.line(ctx, [[40, 110], [70, 160]], { lw: 6, seed: 2313 });
+    ctx.restore();
+  }
   // run(SEQ, ep, { next: 'cliffhanger question for the end card' })  (the option is new; old films still work)
   const run = (SEQ, ep, o = {}) => {
     const S = globalThis.SCORE;
@@ -1268,5 +1335,6 @@
     creditCard, ledger, mkNoStop, NS_WIN, NS_LOSE, noStopScreen,
     blackCar, twoSides,
     microsGrid, cardMath, callScreen,
-    mkOR, OR_TREND, OR_TREND2, OR_FAKE, OR_WIDE, OR_DOWN, OR_CRASH, orScreen, orCard, rWeek };
+    mkOR, OR_TREND, OR_TREND2, OR_FAKE, OR_WIDE, OR_DOWN, OR_CRASH, orScreen, orCard, rWeek,
+    spreadLadder, SLIP, slipScreen, tvSet };
 })();
