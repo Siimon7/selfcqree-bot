@@ -7,7 +7,7 @@ books, a mentor), new episode every day, every episode UNDER 3 MINUTES, everythi
 
 ## Hard rules (never break)
 1. **Length: the final MP4 must be <= 179 s** including the 4 s end card (YouTube Shorts refuses > 3:00).
-   About 40-44 voice lines, ~380-420 words. `make_score.py` and `cover.py` warn if it is over: cut lines.
+   About 36-42 voice lines, 380-420 words (HARD maximum 420: Ep 23 had 448 and was too dense). `make_score.py` and `cover.py` warn if it is over: cut lines.
 2. **Fiction, honest about risk.** Leo is a fictional character. No promises of profit, payouts or being
    funded; no "anyone can do it"; no fake screenshots presented as real. Losses, failed challenges and
    slow progress are normal in the story. Wins are modest and earned with risk management.
@@ -82,6 +82,11 @@ Do NOT make Ep 31. The daily run must stop after Ep 30 is posted and tell Simon 
   the first time ("Okafor, the old forklift driver", "Marco, my best friend").
 - One clear lesson per episode, shown on screen (chart, notebook, numbers), never a lecture.
 - Every 10-15 s something changes: a stamp, a counter, a chart moving, a cut to another place.
+- **People first (Simon, 2026-12-25):** a character (Leo, Okafor, Mom, Marco...) is on screen at least every ~10 s; never more than
+  2 chart/number/text-only shots in a row (Ep 23 had a minute of dark charts: do not repeat). Put the chart on Leo's laptop, or cut to a face reacting.
+- **Few numbers:** at most 3 numbers the viewer must remember per episode; the rest stays on screen or is cut.
+- **Living charts:** price moves in jerks: bounces, pauses, wicks, candles of different sizes. Never a smooth diagonal line, also in a crash
+  (the old OR_CRASH and SLIP data are too smooth: give new data real bounces).
 - Dialogue lines are short; Okafor speaks in questions; Leo narrates in first person, past tense.
 - End with an open question / reveal that the next episode answers. The last line is the cliffhanger, the last shot holds it
   (stamp/zoom), and the end card repeats it as a teaser: `run(SEQ, N, { next: "<the question, max ~60 characters>" })`
@@ -89,7 +94,7 @@ Do NOT make Ep 31. The daily run must stop after Ep 30 is posted and tell Simon 
 
 ## Daily production runbook (for the scheduled Claude run)
 Work in a clone of this repo (`studio/trading`). N = next episode number = last row of EPISODES.md + 1. If N > 30, STOP: season 1 is finished (see "After Ep 30"); make nothing and report to Simon.
-1. **Write** `episodes/epNN/lines.txt`: 40-44 lines, English, with mood tags at the start of a line where
+1. **Write** `episodes/epNN/lines.txt`: 36-42 lines, max 420 words (count them before the voice step), English, with mood tags at the start of a line where
    the mood changes: `[dark] [lofi] [tense] [warm] [epic] [silence]`, optional `[hold]` and
    `[hit:boom@0.5]` (boom|thud|ting|heart|riser, seconds into the shot). Tags are not spoken.
    Also choose a title (3-5 words).
@@ -110,8 +115,11 @@ Work in a clone of this repo (`studio/trading`). N = next episode number = last 
 3. **Picture.** Write `episodes/epNN/film.js` like `episodes/ep01/film_reference.js` but using `globalThis.NBM`
    (see lib.js): one `add(draw, {in, cam})` per line IN ORDER, then `run(SEQ, N, { next: "<cliffhanger question>" })`. Reuse places/charts/overlays;
    add new reusable helpers to lib.js if needed. Faces/text must stay inside the safe area (y 220-1500).
-4. **Check stills:** `bash tools/build.sh N stills` and LOOK at /tmp/nbm-epNN/out/stills/*.png
-   (faces hidden? text overlapping? something unreadable?). Fix and repeat.
+4. **Check stills:** `bash tools/build.sh N stills` takes 2 frames of EVERY shot and writes readable sheets to /tmp/nbm-epNN/out/sheets/.
+   - Fix every `TEXT OFF FRAME` line it prints for a label, stamp, quote or number (half-cut background text such as "CREW" or a chart header is OK).
+   - Then LOOK at EVERY sheet at full size, not a smaller collage. The tool can't see overlaps: check for a bubble/label/stamp covering a face, a prop
+     or other text (Ep 23: bubble over the TV, label over "SPREAD"), and count people (see "People first"). Fix and repeat until clean; never
+     render with a known flaw. `label`, `stamp`, `quote` and `chat` now shrink/wrap long text by themselves, so quote the real words.
 5. **Render:** `TITLE="<title>" bash tools/build.sh N` (about 20 min; run it in the background and poll).
    It writes `series/trading/epNN.mp4` (with title card) and prints the length: must be <= 179 s.
 6. **Queue + post:** append to `series/queue.json`:
@@ -134,8 +142,12 @@ Work in a clone of this repo (`studio/trading`). N = next episode number = last 
    "only":"instagram","caption":CLIPCAPTION,"description":CLIPCAPTION}` with CLIPCAPTION = "<one-line hook for strangers>\n\n
    Full Episode N is on my profile 👆 New episode every day.\n<send line>\n\nFictional story. Not financial advice. Trading involves
    substantial risk of loss.\n.\n.\n#daytrading #tradingpsychology #futures #storytime #animation". Commit it with the episode.
-   Do NOT dispatch the clip: dispatch only the episode's index; the evening scheduled run of series.yml (cron, ~18-21 UTC) posts
-   the next unposted entry, which is the clip, so it goes out hours after the episode.
+   Give the clip entry an exact time: `"due":"<today>T18:07:00Z"` (UTC). First dispatch the episode's index and wait until that run is completed,
+   THEN dispatch the clip's index: Buffer gets it right away and posts it at `due` (GitHub's own evening schedule ran 3-6 hours late).
+   If it is already past `due`, use a time at least 4 hours after the episode. Check the log line "Instagram redinkepisodes: ... (clip) ob <due>".
+   The evening scheduled run stays as a backup: it skips what is already posted.
+   **YouTube refused?** The run turns red, state.json gets `youtube_failed`, and the next run (or a new dispatch of the same index) retries it,
+   3 attempts in total, without posting Instagram again. `youtube_unknown` = no clear answer from Buffer: not retried (could double-post), tell Simon to check Buffer.
 8. Housekeeping: delete `series/trading/epNN.mp4` and `epNNclip.mp4` files older than 7 days (Buffer already has them).
 
 ## Season 2 production (new look) — tools ready, story to be decided with Simon

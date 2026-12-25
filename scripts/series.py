@@ -18,6 +18,9 @@ STATE = os.path.join(ROOT, "series", "state.json")
 HASHTAGS = "#animation #story #litrpg #fantasy #storytime #webnovel #shorts"
 
 
+MAX_YT = 3  # največ poskusov objave na YouTube za eno epizodo
+
+
 def load(path, default):
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
@@ -42,6 +45,16 @@ def pick_channels(chans):
     return ig, yt
 
 
+def make_base(ep):
+    repo = os.environ["GITHUB_REPOSITORY"]
+    branch = os.environ.get("GITHUB_REF_NAME", "main")
+    url = f"https://raw.githubusercontent.com/{repo}/{branch}/{ep['file']}"
+    due = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=5)).isoformat(timespec="seconds").replace("+00:00", "Z")
+    if (ep.get("due") or "") > due:  # neobvezno: točen čas objave v UTC, npr. "2026-12-22T16:00:00Z"
+        due = ep["due"]
+    return {"schedulingType": "automatic", "mode": "customScheduled", "dueAt": due, "assets": [{"video": {"url": url}}]}
+
+
 def publish():
     queue = load(QUEUE, [])
     s = load(STATE, {"next": 0, "history": []})
@@ -51,8 +64,11 @@ def publish():
         i = int(forced)
         if i in posted:
             print(f"Epizoda {i} je že objavljena.")
+            if retry_youtube(s, queue, i):
+                sys.exit(1)
             return
     else:
+        retry_youtube(s, queue)
         i = s["next"]
         while i in posted:  # preskoči epizode, ki so bile objavljene ročno
             i += 1
@@ -60,18 +76,12 @@ def publish():
         print("Vse epizode so objavljene. Dodaj novo serijo v series/queue.json.")
         return
     ep = queue[i]
-    repo = os.environ["GITHUB_REPOSITORY"]
-    branch = os.environ.get("GITHUB_REF_NAME", "main")
-    url = f"https://raw.githubusercontent.com/{repo}/{branch}/{ep['file']}"
 
     ig, yt = pick_channels(_channels())
     if not ig and not yt:
         fail("V Bufferju ni novega Instagram ali YouTube kanala za zgodbe.")
 
-    due = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=5)).isoformat(timespec="seconds").replace("+00:00", "Z")
-    if (ep.get("due") or "") > due:  # neobvezno: točen čas objave v UTC, npr. "2026-12-22T16:00:00Z"
-        due = ep["due"]
-    base = {"schedulingType": "automatic", "mode": "customScheduled", "dueAt": due, "assets": [{"video": {"url": url}}]}
+    base = make_base(ep)
     caption = ep.get("caption") or f"{ep['hook']}\n\n{ep['title']}\n{ep['question']} 👇\nFollow so you don't miss the next episode.\n.\n.\n{HASHTAGS}"
     done = {}
 
@@ -88,23 +98,64 @@ def publish():
         done["instagram"] = res["post"]["id"]
         print(f"Instagram {ig['name']}: {ep['title']} ob {res['post']['dueAt']}")
 
+    yt_problem = None
     if yt:
-        desc = ep.get("description") or f"{ep['hook']}\n\n{ep['question']}\nNew episode every day.\n\n{HASHTAGS}"
-        data, err = _buffer_soft(CREATE, {"input": dict(base, channelId=yt["id"], text=desc,
-                                                        metadata={"youtube": {"title": ep["title"][:100], "categoryId": "1",
-                                                                              "madeForKids": False}})})
-        r = (data or {}).get("createPost") or {}
-        if err or "post" not in r:
-            warn("YouTube: objava ni uspela:", err or r.get("message"))
-        else:
-            done["youtube"] = r["post"]["id"]
-            print(f"YouTube {yt['name']}: {ep['title']} ob {r['post']['dueAt']}")
+        yt_problem = send_youtube(ep, yt, base, caption, done)
 
-    s["history"].append({"index": i, "title": ep["title"], "buffer": done,
-                         "date": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes")})
+    entry = {"index": i, "title": ep["title"], "buffer": done,
+             "date": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes")}
+    if yt_problem:
+        entry["youtube_" + yt_problem] = 1  # "failed" = zavrnjeno (poskusi znova), "unknown" = ni jasno (ne ponavljaj, da ne bo dvojnika)
+    s["history"].append(entry)
     if not forced:
         s["next"] = i + 1
     save_state(s)
+    if yt_problem:
+        sys.exit(1)  # stanje je shranjeno; rdeč zagon, da GitHub pošlje obvestilo
+
+
+def send_youtube(ep, yt, base, caption, done):
+    """Pošlje Short v Buffer. Vrne None (uspelo), "failed" (zavrnjeno) ali "unknown" (ni jasno, ali je sprejeto)."""
+    desc = ep.get("description") or caption
+    try:
+        data, err = _buffer_soft(CREATE, {"input": dict(base, channelId=yt["id"], text=desc,
+                                                        metadata={"youtube": {"title": ep["title"][:100], "categoryId": "1",
+                                                                              "madeForKids": False}})})
+    except Exception as e:  # npr. timeout: Buffer je objavo morda vseeno sprejel
+        warn("YouTube: ni odgovora, preveri v Bufferju:", type(e).__name__, "|", ep["title"])
+        return "unknown"
+    r = (data or {}).get("createPost") or {}
+    if "post" in r:
+        done["youtube"] = r["post"]["id"]
+        print(f"YouTube {yt['name']}: {ep['title']} ob {r['post']['dueAt']}")
+        return None
+    warn("YouTube: objava ni uspela:", err or r.get("message"), "|", ep["title"])
+    return "unknown" if isinstance(err, str) else "failed"
+
+
+def retry_youtube(s, queue, only_index=None):
+    """Epizode, ki jih je YouTube zavrnil, poskusi znova (največ MAX_YT poskusov skupaj). Vrne True, če je kaj spet spodletelo."""
+    todo = [h for h in s["history"] if 0 < h.get("youtube_failed", 0) < MAX_YT and only_index in (None, h["index"])]
+    if not todo:
+        return False
+    _, yt = pick_channels(_channels())
+    bad = False
+    for h in todo:
+        if not yt:
+            return True
+        ep = queue[h["index"]]
+        res = send_youtube(ep, yt, make_base(ep), ep.get("caption") or ep["title"], h["buffer"])
+        if res is None:
+            del h["youtube_failed"]
+        elif res == "unknown":
+            del h["youtube_failed"]
+            h["youtube_unknown"] = 1
+            bad = True
+        else:
+            h["youtube_failed"] += 1
+            bad = True
+        save_state(s)
+    return bad
 
 
 def status():

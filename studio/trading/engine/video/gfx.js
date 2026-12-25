@@ -449,8 +449,10 @@
   G.decor = (fn) => { G.decorDepth++; try { return fn(); } finally { G.decorDepth--; } };
   // fam: one family name ('Caveat') or a CSS stack ('"Inter", system-ui, sans-serif')
   G.font = (size, fam = 'Caveat', weight = 700) => `${weight} ${size}px ${/[,"]/.test(fam) ? fam : '"' + fam + '", system-ui, sans-serif'}`;
-  G.text = (ctx, str, x, y, { size = 48, fam = 'Caveat', weight = 700, color = G.C.ink, align = 'left', baseline = 'alphabetic', boil = 0.8, alpha = 1, stroke, strokeW = 8, lang } = {}) => {
+  G.text = (ctx, str, x, y, { size = 48, fam = 'Caveat', weight = 700, color = G.C.ink, align = 'left', baseline = 'alphabetic', boil = 0.8, alpha = 1, stroke, strokeW = 8, lang, maxW } = {}) => {
     str = String(str);
+    if (maxW) { const mw = G.measure(ctx, str, size, fam, weight, lang); if (mw > maxW) size = Math.max(12, Math.floor(size * maxW / mw)); }
+    if (globalThis.TEXTCHECK) G.textCheck(ctx, str, x, { size, fam, weight, align, lang });
     ctx.save();
     ctx.globalAlpha *= alpha;
     const j = G.jit(str.length * 13 + size, 1, boil * G.style.textBoil);
@@ -471,6 +473,13 @@
       G.drawRuns(ctx, G.layoutText(ctx, str, { size, fam, weight, lang }), x + j[0], y + j[1], { align, baseline, color, stroke, strokeW });
     }
     ctx.restore();
+  };
+  // stills only (globalThis.TEXTCHECK = Set): report text whose left/right end is outside the frame after the camera move
+  G.textCheck = (ctx, str, x, { size, fam, weight, align, lang }) => {
+    if (ctx.globalAlpha < 0.5 || !str.trim()) return;
+    const w = G.measure(ctx, str, size, fam, weight, lang), x0 = align === 'center' ? x - w / 2 : align === 'right' || align === 'end' ? x - w : x;
+    const m = ctx.getTransform(), k = ctx.canvas.width / G.W, a = (m.a * x0 + m.e) / k, b = (m.a * (x0 + w) + m.e) / k;
+    if ((a < 4 || b > G.W - 4) && !globalThis.TEXTCHECK.has(str)) { globalThis.TEXTCHECK.add(str); console.log(`TEXT OFF FRAME t=${(G.t || 0).toFixed(1)} "${str}" x ${Math.round(a)}..${Math.round(b)} (frame 0..${G.W})`); }
   };
   G.measure = (ctx, str, size, fam = 'Caveat', weight = 700, lang) => {
     str = String(str);

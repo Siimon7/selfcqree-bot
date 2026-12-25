@@ -208,9 +208,18 @@
   }
 
   // ---------------- overlays ----------------
+  // x shift (local units) that keeps an overlay of half-width hw at x inside the frame after the camera pan/zoom.
+  // Big offsets are whip/slide transitions, not framing: leave those alone.
+  function keepIn(ctx, x, hw) {
+    const m = ctx.getTransform(), k = ctx.canvas.width / W, a = (m.a * (x - hw) + m.e) / k, b = (m.a * (x + hw) + m.e) / k, pad = 14;
+    const d = a < pad ? pad - a : b > W - pad ? W - pad - b : 0;
+    return Math.abs(d) > 260 || b - a > W ? 0 : d * k / m.a;
+  }
   function stamp(ctx, text, t, t0, { color = RED, y = UIY + 160, size = 120, rot = -0.06, fill = null, x = W / 2 - 50 } = {}) {
     if (t < t0) return;
     const k = ease.outBack(clamp((t - t0) / 0.18), 2.6);
+    size = Math.min(size, Math.floor((2 * Math.min(x, W - x) - 100 - (fill ? 80 : 0)) / (text.length * 0.72))); // never wider than the frame
+    x += keepIn(ctx, x, (text.length * size * 0.72 + (fill ? 80 : 0)) / 2);
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k, k);
     if (fill) { const w = text.length * size * 0.72 + 80; G.tornPaper(ctx, -w / 2, -size * 0.75, w, size * 1.5, { fill, seed: 700 + text.length, shadow: true }); }
     G.text(ctx, text, 0, 6, { size, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: fill ? CREAM : color, stroke: INK, strokeW: 14 });
@@ -219,10 +228,10 @@
   function label(ctx, text, t, t0, color = GOLD, y = UIY + 20) {
     if (t < t0) return;
     const k = ease.outBack(clamp((t - t0) / 0.25), 1.8);
-    ctx.save(); ctx.translate(W / 2 - 50, y); ctx.scale(k, k);
-    const w = Math.max(360, text.length * 30 + 80);
+    const w = Math.min(880, Math.max(360, text.length * 30 + 80)); // never wider than the frame; long text shrinks
+    ctx.save(); ctx.translate(W / 2 - 50 + keepIn(ctx, W / 2 - 50, w / 2), y); ctx.scale(k, k);
     G.tornPaper(ctx, -w / 2, -46, w, 92, { fill: '#15121C', seed: 710, shadow: true });
-    G.text(ctx, text, 0, 4, { size: 42, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color });
+    G.text(ctx, text, 0, 4, { size: 42, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color, maxW: w - 70 });
     ctx.restore();
   }
   function counter(ctx, t, t0, lab, from, to, d = 1.4, color = RED) {
@@ -245,10 +254,12 @@
   }
   function quote(ctx, text, t, t0, who = '') {
     const k = clamp((t - t0) / 0.3); if (k <= 0) return;
-    ctx.save(); ctx.globalAlpha = k; ctx.translate(W / 2 - 50, UIY + 110 + (1 - k) * 20);
+    ctx.save(); ctx.globalAlpha = k; ctx.translate(W / 2 - 50 + keepIn(ctx, W / 2 - 50, 410), UIY + 110 + (1 - k) * 20);
     G.rrect(ctx, -410, -90, 820, 180, 30, { fill: '#F4EEE2', lw: 6, seed: 740 });
     G.poly(ctx, [[-60, 88], [20, 88], [-80, 160]], { fill: '#F4EEE2', lw: 0, seed: 741, step: 10 });
-    G.text(ctx, text, 0, -8, { size: 50, align: 'center', baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: INK, maxW: 760 });
+    const qs = { align: 'center', baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: INK, maxW: 760 };
+    if (G.measure(ctx, text, 50, 'Permanent Marker', 400) <= 860) G.text(ctx, text, 0, -8, { ...qs, size: 50 });
+    else wrapLines(ctx, text, 42, 740, 'Permanent Marker').slice(0, 3).forEach((ln, i, A) => G.text(ctx, ln, 0, (A.length > 2 ? -24 : -14) + (i - (A.length - 1) / 2) * (A.length > 2 ? 38 : 48), { ...qs, size: A.length > 2 ? 34 : 42 }));
     if (who) G.text(ctx, who, 0, 56, { size: 26, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: '#7A6A6A' });
     ctx.restore();
   }
@@ -441,9 +452,11 @@
       G.text(c, who, 0, -370, { size: 30, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: CREAM });
       let y = -300;
       msgs.slice(0, k).forEach((m, j) => {
-        const me = m.from === 'me', bw = 330, bh = m.img ? 200 : m.clown ? 120 : 110, bx = me ? 190 - bw : -190;
+        const ls = []; // wrap to the bubble (explicit \n still works)
+        (m.text || '').split('\n').forEach((para) => { let cur = ''; para.split(' ').forEach((w) => { const nx = cur ? cur + ' ' + w : w; if (cur && G.measure(c, nx, 26, 'Inter', 700) > 296) { ls.push(cur); cur = w; } else cur = nx; }); ls.push(cur); });
+        const me = m.from === 'me', bw = 330, bh = m.img ? 200 : m.clown ? 120 : Math.max(110, ls.length * 34 + 46), bx = me ? 190 - bw : -190;
         G.rrect(c, bx, y, bw, bh, 22, { fill: me ? '#2F6FB0' : '#E9E2D0', lw: 3, seed: 1340 + j });
-        if (m.text) { const ls = m.text.split('\n'); ls.forEach((ln, q) => G.text(c, ln, bx + bw / 2, y + bh / 2 + (q - (ls.length - 1) / 2) * 34, { size: 26, align: 'center', baseline: 'middle', fam: 'Inter', weight: 700, color: me ? CREAM : INK })); }
+        if (m.text) { ls.forEach((ln, q) => G.text(c, ln, bx + bw / 2, y + bh / 2 + (q - (ls.length - 1) / 2) * 34, { size: 26, align: 'center', baseline: 'middle', fam: 'Inter', weight: 700, color: me ? CREAM : INK, maxW: 306 })); }
         if (m.img) { c.fillStyle = '#0B0E16'; c.fillRect(bx + 15, y + 15, bw - 30, bh - 30); const d = D_TREND, vw = vwapOf(d); c.strokeStyle = GOLD; c.lineWidth = 4; c.beginPath(); d.forEach((_, i) => { const xx = bx + 20 + i * (bw - 40) / d.length, yy = y + 20 + (bh - 40) * (1 - vw[i]); i ? c.lineTo(xx, yy) : c.moveTo(xx, yy); }); c.stroke(); }
         if (m.clown) { const cx = bx + bw / 2, cy = y + bh / 2; G.ellipse(c, cx, cy, 46, 46, { fill: '#F4EEE2', lw: 4, seed: 1350 }); G.ellipse(c, cx - 40, cy - 22, 20, 24, { fill: '#E0832F', lw: 3, seed: 1351 }); G.ellipse(c, cx + 40, cy - 22, 20, 24, { fill: '#E0832F', lw: 3, seed: 1352 }); G.ellipse(c, cx, cy + 4, 13, 13, { fill: RED, lw: 3, seed: 1353 }); G.ellipse(c, cx - 16, cy - 14, 5, 5, { fill: INK, lw: 0, seed: 1354 }); G.ellipse(c, cx + 16, cy - 14, 5, 5, { fill: INK, lw: 0, seed: 1355 }); c.strokeStyle = RED; c.lineWidth = 5; c.beginPath(); c.arc(cx, cy + 12, 22, 0.3, Math.PI - 0.3); c.stroke(); }
         y += bh + 30;
