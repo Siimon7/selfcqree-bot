@@ -141,7 +141,7 @@ Work in a clone of this repo (`studio/trading`). N = next episode number = last 
    queue.json RIGHT AFTER the episode entry: `{"file":"series/trading/epNNclip.mp4","title":"NOBODY BELIEVED ME Ep. N – <Title> (clip)",
    "only":"instagram","caption":CLIPCAPTION,"description":CLIPCAPTION}` with CLIPCAPTION = "<one-line hook for strangers>\n\n
    Full Episode N is on my profile 👆 New episode every day.\n<send line>\n\nFictional story. Not financial advice. Trading involves
-   substantial risk of loss.\n.\n.\n#daytrading #tradingpsychology #futures #storytime #animation". Commit it with the episode.
+   substantial risk of loss.\n.\n.\n#daytrading #tradingpsychology #futures #storytime #animation". Commit the queue entry with the episode (the clip mp4 itself: see next paragraph).
    **Clip file goes to GitHub Releases, not into git (approved by Simon 2026-12-25; TEST with the Ep 24 clip, clips only for now).** Main's history
    is ~1 GB and grows with every committed video. Run `bash tools/media.sh ../../series/trading/epNNclip.mp4` (1-3 min); it ends with `URL <address>`.
    Put that address in the clip's queue entry as `"url":"<address>"` (keep `"file"` too) and do NOT `git add` the clip mp4. The EPISODE video is still
