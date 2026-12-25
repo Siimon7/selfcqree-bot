@@ -5,7 +5,7 @@ name: Dnevna objava
 # zamude GitHub urnika ne vplivajo več na to, kdaj gre objava ven.
 #
 # Ure objav (slovenski čas, ciljno občinstvo ZDA):
-#   18:00  kolaž slik (vsak dan)                  = 12:00 New York
+#   18:00  tweet slika (ob nedeljah kolaž slik)   = 12:00 New York
 #   21:00  reel (8 s zanka)                       = 15:00 New York
 #   22:30  zgodba z vprašanjem (tor, čet, sob)    = 16:30 New York
 # Ure se nastavijo v scripts/post.py (SLOTS).
@@ -14,9 +14,9 @@ on:
   schedule:
     # glavni zagon zjutraj + dva rezervna (če GitHub zagon izpusti ali zamudi);
     # če je dan že načrtovan, rezervna zagona ne naredita ničesar
-    - cron: "7 6 * * *"
-    - cron: "37 9 * * *"
-    - cron: "17 13 * * *"
+    - cron: "7 2 * * *"
+    - cron: "37 6 * * *"
+    - cron: "17 11 * * *"
   workflow_dispatch:      # gumb "Run workflow" za ročni zagon
 
 permissions:

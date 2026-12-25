@@ -30,7 +30,7 @@ def render(text, out_path, seed=0):
     img = Image.new("RGB", (W, H), "white")
     d = ImageDraw.Draw(img)
 
-    size = 54 if len(text) < 90 else 48 if len(text) < 140 else 42
+    size = 64 if len(text) < 90 else 58 if len(text) < 140 else 50  # večje besedilo, kot na starih uspešnih objavah
     body = _font("Regular", size)
     line_h = int(size * 1.38)
     lines = _wrap(d, text, body, W - 180)

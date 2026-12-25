@@ -19,20 +19,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATE = os.path.join(ROOT, "state.json")
 API = "https://graph.instagram.com/v23.0"
 
+# preprosti opisi kot na starih najbolj uspešnih objavah (vprašanja "comment ..." niso prinesla komentarjev)
 CAPTIONS = [
-    "be honest… is this you? comment 🙋 or 🙅",
-    "rate how relatable this is from 1 to 10 👇",
-    "tag the friend who does this 😭",
-    "who else? drop a 🫠 in the comments",
-    "is it just me or…? tell me in the comments",
-    "reply with an emoji that describes your week 👇",
-    "yes or no? i need to know 👀",
-    "what's your version of this? comment below ⬇️",
-    "send this to someone who needs it, then tell me who 💌",
-    "agree or disagree? comment 👍 or 👎",
-    "be real, how many times this week? 👇",
-    "comment \"me\" if you felt this ♡",
+    "follow me @selfcqree for more ◡̈",
+    "follow @selfcqree for more ♡",
+    "send this to your person ♡\nfollow @selfcqree for more ◡̈",
 ]
+N_TAGS = 4
 HASHTAGS = [
     "#relatable", "#relatablequotes", "#relatablememes", "#mood", "#selfcare",
     "#overthinking", "#quotes", "#tweets", "#relatabletweets", "#feelings",
@@ -60,8 +53,8 @@ def save_state(s):
         json.dump(s, f, indent=2, ensure_ascii=False)
 
 
-def load_posts():
-    with open(os.path.join(ROOT, "posts.txt"), encoding="utf-8") as f:
+def load_posts(name="posts.txt"):
+    with open(os.path.join(ROOT, name), encoding="utf-8") as f:
         return [l.strip() for l in f if l.strip()]
 
 
@@ -84,7 +77,7 @@ def prepare_carousel(s, stamp):
     paths = render_carousel(item, os.path.join(ROOT, "images", f"{stamp}_c"), seed=i, shop_live=bool(os.environ.get("SHOP_URL")))
     rel = [os.path.relpath(x, ROOT) for x in paths]
     rnd = random.Random(1000 + i)
-    caption = item["caption"] + "\n.\n.\n" + " ".join(rnd.sample(HASHTAGS, 10))
+    caption = item["caption"] + "\n.\n.\n" + " ".join(rnd.sample(HASHTAGS, N_TAGS))
     s["pending"] = {"index": None, "carousel": i, "image": rel[0], "images": rel, "kind": "carousel",
                     "caption": caption, "text": item["title"]}
     s["carousel_next"] = i + 1
@@ -111,22 +104,29 @@ def prepare(kind="post", sunday=None):
         return prepare_story(s, now.strftime("%Y-%m-%d_%H%M"))
     if kind == "carousel" or (kind == "post" and (now.weekday() == 6 if sunday is None else sunday)):  # nedelja popoldne = carousel
         return prepare_carousel(s, now.strftime("%Y-%m-%d_%H%M"))
-    posts = load_posts()
-    if s["next"] >= len(posts):
-        print("Zaloga objav je porabljena - dodaj nove vrstice v posts.txt")
-        sys.exit(1)
-    text = posts[s["next"]]
-    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d_%H%M")
+    stamp = now.strftime("%Y-%m-%d_%H%M")
     if kind == "reel":
+        # reelsi imajo svojo zalogo (reels.txt), da najboljši tweeti ostanejo za slike; na koncu gre od začetka
+        items = load_posts("reels.txt")
+        i = s.get("reel_next", 0)
+        text = items[i % len(items)]
         os.makedirs(os.path.join(ROOT, "videos"), exist_ok=True)
         rel = f"videos/{stamp}.mp4"
-        render_reel(text, os.path.join(ROOT, rel), seed=s["next"])
+        render_reel(text, os.path.join(ROOT, rel), seed=i)
+        index, seed = None, 5000 + i
+        s["reel_next"] = i + 1
     else:
+        posts = load_posts()
+        if s["next"] >= len(posts):
+            print("Zaloga objav je porabljena - dodaj nove vrstice v posts.txt")
+            sys.exit(1)
+        index = seed = s["next"]
+        text = posts[index]
         rel = f"images/{stamp}.jpg"
-        render(text, os.path.join(ROOT, rel), seed=s["next"])
-    rnd = random.Random(s["next"])
-    caption = rnd.choice(CAPTIONS) + "\n.\n.\n" + " ".join(rnd.sample(HASHTAGS, 10))
-    s["pending"] = {"index": s["next"], "image": rel, "kind": kind, "caption": caption, "text": text}
+        render(text, os.path.join(ROOT, rel), seed=index)
+    rnd = random.Random(seed)
+    caption = rnd.choice(CAPTIONS) + "\n.\n.\n" + " ".join(rnd.sample(HASHTAGS, N_TAGS))
+    s["pending"] = {"index": index, "image": rel, "kind": kind, "caption": caption, "text": text}
     save_state(s)
     print("Pripravljeno:", text)
 
@@ -263,7 +263,7 @@ def publish():
         mid = publish_buffer(p, urls)
         s["history"].append({"index": p["index"], "kind": p.get("kind"), "buffer_id": mid,
                              "date": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes")})
-        if p.get("kind") not in ("carousel", "story"):
+        if p.get("index") is not None:
             s["next"] = p["index"] + 1
         s["pending"] = None
         save_state(s)
@@ -319,8 +319,8 @@ SLOTS = [
 ]
 # zgodba z vprašanjem samo 3x na teden (torek, četrtek, sobota)
 STORY_DAYS = (1, 3, 5)
-# kolaž slik (carousel) vsak dan - po Insights dobijo ~6x več ogledov kot ostalo
-CAROUSEL_DAYS = (0, 1, 2, 3, 4, 5, 6)
+# kolaž slik (carousel) samo ob nedeljah; vsak dan je dobil 3-7 všečkov, tweet slike okoli 30
+CAROUSEL_DAYS = (6,)
 from zoneinfo import ZoneInfo
 TZ = ZoneInfo("Europe/Ljubljana")
 
