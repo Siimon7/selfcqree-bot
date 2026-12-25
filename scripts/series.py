@@ -48,17 +48,30 @@ def pick_channels(chans):
 def make_base(ep):
     repo = os.environ["GITHUB_REPOSITORY"]
     branch = os.environ.get("GITHUB_REF_NAME", "main")
-    url = f"https://raw.githubusercontent.com/{repo}/{branch}/{ep['file']}"
+    url = ep.get("url") or f"https://raw.githubusercontent.com/{repo}/{branch}/{ep['file']}"  # "url": video v GitHub Releases (tools/media.sh)
     due = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=5)).isoformat(timespec="seconds").replace("+00:00", "Z")
     if (ep.get("due") or "") > due:  # neobvezno: točen čas objave v UTC, npr. "2026-12-22T16:00:00Z"
         due = ep["due"]
     return {"schedulingType": "automatic", "mode": "customScheduled", "dueAt": due, "assets": [{"video": {"url": url}}]}
 
 
+def check_recent(s, n=5):
+    """Izpiše, ali so zadnje objave res na profilih (sent = objavljeno). Samo bere in nikoli ne ustavi objave."""
+    for h in s["history"][-n:]:
+        for svc, pid in h["buffer"].items():
+            try:
+                d, err = _buffer_soft("query($i:PostInput!){post(input:$i){status externalLink error{message}}}", {"i": {"id": pid}})
+                p = (d or {}).get("post") or {}
+                print(f"STANJE {svc} {h['title']}: {p.get('status') or err} {p.get('externalLink') or ''} {(p.get('error') or {}).get('message') or ''}")
+            except Exception as e:
+                print(f"STANJE {svc} {h['title']}: ni podatka ({type(e).__name__})")
+
+
 def publish():
     queue = load(QUEUE, [])
     s = load(STATE, {"next": 0, "history": []})
     posted = {h["index"] for h in s["history"]}
+    check_recent(s)
     forced = (os.environ.get("SERIES_INDEX") or "").strip()
     if forced:
         i = int(forced)

@@ -1,0 +1,46 @@
+name: Video v Releases
+
+# Video pride na začasni veji media/<ime> (samo ta datoteka, brez zgodovine). Postopek ga naloži v izdajo "videos",
+# preveri, da je prenos enak izvirniku, in šele nato izbriše začasno vejo. Glavna veja zato ne raste.
+# Odobril Simon 2026-12-25. Zažene ga studio/trading/tools/media.sh.
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: "Ime videa brez .mp4, npr. ep24clip (veja media/ep24clip)"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: media
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NAME: ${{ github.event.inputs.name }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Preveri ime
+        run: '[[ "$NAME" =~ ^[a-z0-9]+$ ]]'
+      - uses: actions/checkout@v4
+        with:
+          ref: media/${{ github.event.inputs.name }}
+      - name: Naloži in preveri
+        run: |
+          set -euo pipefail
+          test -s "$NAME.mp4"
+          gh release view videos --repo "$REPO" >/dev/null 2>&1 || gh release create videos --repo "$REPO" --target main --prerelease --title "Videi" --notes "Videi za samodejne objave. Ne briši, dokler niso objavljeni."
+          gh release upload videos "$NAME.mp4" --repo "$REPO" --clobber
+          for i in 1 2 3 4 5 6; do
+            curl -sfL "https://github.com/$REPO/releases/download/videos/$NAME.mp4" -o /tmp/check.mp4 && cmp -s "$NAME.mp4" /tmp/check.mp4 && { echo "MEDIA OK $NAME.mp4 $(stat -c %s "$NAME.mp4")"; exit 0; }
+            sleep 10
+          done
+          echo "MEDIA NAPAKA: prenos ni enak izvirniku"; exit 1
+      - name: Izbriši začasno vejo
+        run: gh api -X DELETE "repos/$REPO/git/refs/heads/media/$NAME"
