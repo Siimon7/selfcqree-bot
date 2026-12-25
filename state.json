@@ -654,37 +654,24 @@
       "buffer_id": "6b2d211619ced2050aba70c1",
       "due": "2026-12-24T21:30:00Z",
       "date": "2026-12-24T13:41+00:00"
+    },
+    {
+      "index": null,
+      "kind": "carousel",
+      "buffer_id": "6b2e70b7b153ef714d2d1c4e",
+      "due": "2026-12-25T17:00:00Z",
+      "date": "2026-12-25T13:33+00:00"
+    },
+    {
+      "index": 62,
+      "kind": "reel",
+      "buffer_id": "6b2e70b89150bd720a41a421",
+      "due": "2026-12-25T20:00:00Z",
+      "date": "2026-12-25T13:33+00:00"
     }
   ],
   "carousel_next": 10,
   "story_next": 30,
-  "queue": [
-    {
-      "index": null,
-      "carousel": 9,
-      "image": "images/2026-12-25_1332_c_0.jpg",
-      "images": [
-        "images/2026-12-25_1332_c_0.jpg",
-        "images/2026-12-25_1332_c_1.jpg",
-        "images/2026-12-25_1332_c_2.jpg",
-        "images/2026-12-25_1332_c_3.jpg",
-        "images/2026-12-25_1332_c_4.jpg",
-        "images/2026-12-25_1332_c_5.jpg",
-        "images/2026-12-25_1332_c_9.jpg"
-      ],
-      "kind": "carousel",
-      "caption": "consider this your permission ♡ save it\n.\n.\n#relatablememes #relatable #tweets #relatablequotes #relatabletweets #genz #lifequotes #mood #reminder #mentalhealth",
-      "text": "permission slips you needed",
-      "due_local": "2026-12-25T18:00:00+01:00"
-    },
-    {
-      "index": 62,
-      "image": "videos/2026-12-25_1332.mp4",
-      "kind": "reel",
-      "caption": "agree or disagree? comment 👍 or 👎\n.\n.\n#relatablememes #relatablequotes #mood #tweets #selfcare #overthinking #lifequotes #relatabletweets #funnytweets #relatable",
-      "text": "i'm a mix of \"i can do anything\" and \"i can't do this\" at the same time",
-      "due_local": "2026-12-25T21:00:00+01:00"
-    }
-  ],
+  "queue": [],
   "planned_day": "2026-12-25"
 }
