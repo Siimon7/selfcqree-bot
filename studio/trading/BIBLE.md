@@ -142,12 +142,21 @@ Work in a clone of this repo (`studio/trading`). N = next episode number = last 
    "only":"instagram","caption":CLIPCAPTION,"description":CLIPCAPTION}` with CLIPCAPTION = "<one-line hook for strangers>\n\n
    Full Episode N is on my profile 👆 New episode every day.\n<send line>\n\nFictional story. Not financial advice. Trading involves
    substantial risk of loss.\n.\n.\n#daytrading #tradingpsychology #futures #storytime #animation". Commit it with the episode.
+   **Clip file goes to GitHub Releases, not into git (approved by Simon 2026-12-25; TEST with the Ep 24 clip, clips only for now).** Main's history
+   is ~1 GB and grows with every committed video. Run `bash tools/media.sh ../../series/trading/epNNclip.mp4` (1-3 min); it ends with `URL <address>`.
+   Put that address in the clip's queue entry as `"url":"<address>"` (keep `"file"` too) and do NOT `git add` the clip mp4. The EPISODE video is still
+   committed as before. If media.sh fails: leave `url` out, commit the clip mp4 as before and tell Simon what failed.
+   In the Ep 25 run, look at the `STANJE` lines at the top of the series.yml log: Ep 24 clip `sent` = the test passed, tell Simon and ask whether episodes
+   should move to Releases too; `error` or anything else = tell Simon, stop using media.sh and commit clips again.
+   Never delete an asset from the release `videos` before its post is `sent` (Buffer may fetch it at posting time).
    Give the clip entry an exact time: `"due":"<today>T18:07:00Z"` (UTC). First dispatch the episode's index and wait until that run is completed,
    THEN dispatch the clip's index: Buffer gets it right away and posts it at `due` (GitHub's own evening schedule ran 3-6 hours late).
    If it is already past `due`, use a time at least 4 hours after the episode. Check the log line "Instagram redinkepisodes: ... (clip) ob <due>".
    The evening scheduled run stays as a backup: it skips what is already posted.
    **YouTube refused?** The run turns red, state.json gets `youtube_failed`, and the next run (or a new dispatch of the same index) retries it,
    3 attempts in total, without posting Instagram again. `youtube_unknown` = no clear answer from Buffer: not retried (could double-post), tell Simon to check Buffer.
+   **Were the last posts really published?** Every series.yml run prints `STANJE <channel> <title>: <status> <link>` for the last 5 entries. Anything
+   older than an hour that is not `sent` goes into the summary for Simon.
 8. Housekeeping: delete `series/trading/epNN.mp4` and `epNNclip.mp4` files older than 7 days (Buffer already has them).
 
 ## Season 2 production (new look) — tools ready, story to be decided with Simon
