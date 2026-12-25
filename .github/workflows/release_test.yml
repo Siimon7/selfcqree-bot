@@ -1,24 +1,22 @@
 name: Preizkus Releases (ne objavlja)
 on:
   workflow_dispatch:
+    inputs:
+      step:
+        default: schema
 permissions:
-  contents: read
+  contents: write
 jobs:
-  schema:
+  test:
     runs-on: ubuntu-latest
     steps:
-      - name: Bufferjeva shema (samo branje)
-        env:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pillow requests
+      - env:
           BUFFER_TOKEN: ${{ secrets.BUFFER_TOKEN }}
-        run: |
-          cat > q.py <<'PY'
-          import os, json, urllib.request
-          def q(s):
-              r = urllib.request.Request("https://api.buffer.com", json.dumps({"query": s}).encode(), {"Authorization": "Bearer " + os.environ["BUFFER_TOKEN"], "Content-Type": "application/json", "User-Agent": "selfcqree-bot"})
-              try: return json.load(urllib.request.urlopen(r, timeout=60))
-              except urllib.error.HTTPError as e: return {"http": e.code, "body": e.read().decode()[:500]}
-          T = "kind name ofType{kind name ofType{kind name ofType{kind name}}}"
-          print(json.dumps(q('{i:__type(name:"CreatePostInput"){inputFields{name type{%s}}} m:__type(name:"ShareMode"){enumValues{name}} s:__type(name:"PostStatus"){enumValues{name}} p:__type(name:"Post"){fields{name}}}' % T)))
-          print(json.dumps(q('{__schema{mutationType{fields{name args{name type{%s}}}}}}' % T)))
-          PY
-          python q.py
+          GH_TOKEN: ${{ github.token }}
+          STEP: ${{ github.event.inputs.step }}
+        run: python scripts/release_test.py "$STEP"
