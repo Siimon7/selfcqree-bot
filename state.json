@@ -668,37 +668,32 @@
       "buffer_id": "6b2e70b89150bd720a41a421",
       "due": "2026-12-25T20:00:00Z",
       "date": "2026-12-25T13:33+00:00"
+    },
+    {
+      "index": 63,
+      "kind": "post",
+      "buffer_id": "6b2f7a8d9150bd720a98bc96",
+      "due": "2026-12-26T17:00:00Z",
+      "date": "2026-12-26T08:27+00:00"
+    },
+    {
+      "index": null,
+      "kind": "reel",
+      "buffer_id": "6b2f7a8e2b0a8710742ba985",
+      "due": "2026-12-26T20:00:00Z",
+      "date": "2026-12-26T08:27+00:00"
+    },
+    {
+      "index": null,
+      "kind": "story",
+      "buffer_id": "6b2f7a8f73b72b98a4074e98",
+      "due": "2026-12-26T21:30:00Z",
+      "date": "2026-12-26T08:27+00:00"
     }
   ],
   "carousel_next": 10,
   "story_next": 31,
-  "queue": [
-    {
-      "index": 63,
-      "image": "images/2026-12-26_0827.jpg",
-      "kind": "post",
-      "caption": "follow @selfcqree for more ♡\n.\n.\n#tweets #selfcare #funnytweets #lifequotes",
-      "text": "someone said \"you have a calming voice\" to me in 2021 and i still think about it every time i order food",
-      "due_local": "2026-12-26T18:00:00+01:00"
-    },
-    {
-      "index": null,
-      "image": "videos/2026-12-26_0827.mp4",
-      "kind": "reel",
-      "caption": "follow me @selfcqree for more ◡̈\n.\n.\n#overthinking #genz #quotes #tweets",
-      "text": "the way i'll ignore a problem until it becomes 10 problems",
-      "due_local": "2026-12-26T21:00:00+01:00"
-    },
-    {
-      "index": null,
-      "story": 30,
-      "image": "images/2026-12-26_0827_story.jpg",
-      "kind": "story",
-      "caption": "do you cry at movies?",
-      "text": "do you cry at movies?",
-      "due_local": "2026-12-26T22:30:00+01:00"
-    }
-  ],
+  "queue": [],
   "planned_day": "2026-12-26",
   "reel_next": 1
 }
