@@ -1302,7 +1302,7 @@
     if (o.fill && shown > 27) { const fy = Y(m.FILL);
       ctx.fillStyle = 'rgba(255,77,94,0.22)'; ctx.fillRect(X(27) - 30, Y(m.SL), 1000 - X(27) + 30, fy - Y(m.SL));
       ctx.strokeStyle = RED; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(X(27) - 30, fy); ctx.lineTo(1000, fy); ctx.stroke();
-      G.ellipse(ctx, X(27), fy, 20, 20, { fill: RED, lw: 4, seed: 2304 }); tag('FILLED -16 PTS', 990, fy + 34, RED, 'right');
+      G.ellipse(ctx, X(27), fy, 20, 20, { fill: RED, lw: 4, seed: 2304 }); tag(o.fillLab || 'FILLED -16 PTS', 990, fy + 34, RED, 'right');
       if (o.fill > 1) tag('SLIPPAGE: 6', 640, (Y(m.SL) + fy) / 2 + 110, GOLD, 'center', 40); }
   }
   // small TV on a stand with a red headline; x,y = centre of the screen
@@ -1315,6 +1315,39 @@
     const pts = []; for (let i = 0; i <= 20; i++) pts.push([-130 + i * 13, -70 + i * 4.5 + 10 * Math.sin(i * 1.7 + t * 2)]);
     G.line(ctx, pts, { color: RED, lw: 5, seed: 2311 });
     G.line(ctx, [[-40, 110], [-70, 160]], { lw: 6, seed: 2312 }); G.line(ctx, [[40, 110], [70, 160]], { lw: 6, seed: 2313 });
+    ctx.restore();
+  }
+
+  // ---------------- ep24+: closed account panel, kettle ----------------
+  // the account after the max-loss line is hit: everything greyed out. o: bal, floor, title, mail (0..1 types the firm's email), mailLines
+  function closedPanel(ctx, t, o = {}) {
+    black(ctx, '#121418');
+    const BG = { baseline: 'middle', fam: 'Bungee', weight: 400, align: 'center' }, fmt = (v) => '$' + Math.round(v).toLocaleString('en-US');
+    G.rrect(ctx, 90, 250, 800, o.mail !== undefined ? 560 : 820, 26, { fill: '#24272E', lw: 6, stroke: '#4A4E58', seed: 2410 });
+    G.text(ctx, o.title || 'FUNDED ACCOUNT', 490, 312, { ...BG, size: 34, color: '#7A7F8C', maxW: 740 });
+    G.text(ctx, 'BALANCE', 490, 380, { ...BG, size: 28, color: '#6A6F7C' });
+    G.text(ctx, fmt(o.bal ?? 48898), 490, 450, { ...BG, size: 84, color: '#9A9EA8', stroke: INK, strokeW: 8 });
+    G.text(ctx, 'MAX LOSS LINE  ' + fmt(o.floor ?? 48900), 490, 540, { ...BG, size: 32, color: '#8A5A62' });
+    G.rrect(ctx, 170, 600, 640, 130, 14, { fill: '#33363E', lw: 5, stroke: '#5A5E68', seed: 2411 });
+    G.text(ctx, 'ACCOUNT CLOSED', 490, 666, { ...BG, size: 56, color: CREAM });
+    if (o.mail !== undefined) {
+      const L = o.mailLines || ['We regret to inform you', 'that your account has', 'reached the maximum loss', 'limit and has been closed.'];
+      G.rrect(ctx, 110, 860, 760, 400, 14, { fill: '#EDEBE6', lw: 6, seed: 2412 });
+      G.text(ctx, 'INBOX · 9:46', 150, 905, { baseline: 'middle', fam: 'Bungee', weight: 400, size: 24, color: '#7A7F8C' });
+      const tot = L.reduce((a, l) => a + l.length, 0); let left = Math.ceil(tot * clamp(o.mail));
+      L.forEach((ln, i) => { const n = Math.max(0, Math.min(ln.length, left)); left -= ln.length; if (n) G.text(ctx, ln.slice(0, n), 150, 980 + i * 62, { baseline: 'middle', fam: 'Inter', weight: 700, size: 38, color: INK, maxW: 690 }); });
+    } else G.text(ctx, o.foot || 'NO TRADING', 490, 820, { ...BG, size: 34, color: '#6A6F7C' });
+  }
+  // a stovetop kettle with steam (x, y = bottom centre)
+  function kettle(ctx, t, x, y, s = 1, steam = 1) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    G.rrect(ctx, -110, -10, 220, 24, 6, { fill: '#2C2C32', lw: 5, seed: 2420 });
+    G.ellipse(ctx, 0, -80, 100, 78, { fill: '#B8463A', lw: 6, seed: 2421 });
+    G.poly(ctx, [[80, -100], [150, -150], [160, -136], [96, -70]], { fill: '#B8463A', lw: 5, seed: 2422, step: 12 });
+    G.rrect(ctx, -20, -172, 40, 18, 6, { fill: '#2C2C32', lw: 4, seed: 2423 });
+    ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(0, -120, 70, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+    if (steam > 0) for (let k = 0; k < 3; k++) { const u = ((t * 0.6 + k / 3) % 1); ctx.strokeStyle = `rgba(230,230,240,${0.5 * (1 - u) * steam})`; ctx.lineWidth = 7; ctx.beginPath();
+      for (let q = 0; q <= 8; q++) { const yy = -160 - u * 160 - q * 12, xx = 160 + Math.sin(q * 0.9 + t * 3 + k) * 10 + u * 20; q ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); }
     ctx.restore();
   }
   // run(SEQ, ep, { next: 'cliffhanger question for the end card' })  (the option is new; old films still work)
@@ -1349,5 +1382,6 @@
     blackCar, twoSides,
     microsGrid, cardMath, callScreen,
     mkOR, OR_TREND, OR_TREND2, OR_FAKE, OR_WIDE, OR_DOWN, OR_CRASH, orScreen, orCard, rWeek,
-    spreadLadder, SLIP, slipScreen, tvSet };
+    spreadLadder, SLIP, slipScreen, tvSet,
+    closedPanel, kettle };
 })();
