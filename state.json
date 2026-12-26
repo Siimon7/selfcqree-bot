@@ -1,5 +1,5 @@
 {
-  "next": 63,
+  "next": 64,
   "pending": null,
   "history": [
     {
@@ -671,7 +671,34 @@
     }
   ],
   "carousel_next": 10,
-  "story_next": 30,
-  "queue": [],
-  "planned_day": "2026-12-25"
+  "story_next": 31,
+  "queue": [
+    {
+      "index": 63,
+      "image": "images/2026-12-26_0827.jpg",
+      "kind": "post",
+      "caption": "follow @selfcqree for more ♡\n.\n.\n#tweets #selfcare #funnytweets #lifequotes",
+      "text": "someone said \"you have a calming voice\" to me in 2021 and i still think about it every time i order food",
+      "due_local": "2026-12-26T18:00:00+01:00"
+    },
+    {
+      "index": null,
+      "image": "videos/2026-12-26_0827.mp4",
+      "kind": "reel",
+      "caption": "follow me @selfcqree for more ◡̈\n.\n.\n#overthinking #genz #quotes #tweets",
+      "text": "the way i'll ignore a problem until it becomes 10 problems",
+      "due_local": "2026-12-26T21:00:00+01:00"
+    },
+    {
+      "index": null,
+      "story": 30,
+      "image": "images/2026-12-26_0827_story.jpg",
+      "kind": "story",
+      "caption": "do you cry at movies?",
+      "text": "do you cry at movies?",
+      "due_local": "2026-12-26T22:30:00+01:00"
+    }
+  ],
+  "planned_day": "2026-12-26",
+  "reel_next": 1
 }
