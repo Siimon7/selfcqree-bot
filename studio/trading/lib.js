@@ -17,6 +17,7 @@
     clerk: { outfit: 'suit', robe: '#D8B23A', trim: '#2A2218', shirt: '#F4EEE2', skin: '#E9C2A0', hair: '#6A4A2A', hairStyle: 'short' },
     rival: { outfit: 'suit', robe: '#2E3440', trim: '#C9A84A', shirt: '#F4EEE2', skin: '#E9C2A0', hair: '#B8B8C0', hairStyle: 'short' },
     rivalYoung: { outfit: 'suit', robe: '#2E3440', trim: '#C9A84A', shirt: '#F4EEE2', skin: '#E9C2A0', hair: '#4A3A2A', hairStyle: 'short' },
+    manager: { outfit: 'shirt', shirt: '#5A6E8A', collar: '#F4EEE2', bottoms: 'pants', shorts: '#2B2F3A', skin: '#C98E6A', hair: '#5A4A3A', hairStyle: 'short', glasses: 'square', build: 'broad' },
     okaforYoung: { outfit: 'suit', robe: '#5A4A3A', trim: '#E8DCC0', shirt: '#F4EEE2', skin: '#6E4A33', hair: '#1C1715', hairStyle: 'short' },
   };
   globalThis.CAST = CAST;
@@ -1351,6 +1352,65 @@
     ctx.restore();
   }
   // run(SEQ, ep, { next: 'cliffhanger question for the end card' })  (the option is new; old films still work)
+  // ---------------- ep25: moving average as context (daily chart), and a two-column page ----------------
+  // kind 'down' = weeks of falling with bounces (price under a falling MA), 'lag' = fall then a turn up (MA turns late), 'flat' = sideways chop across the MA
+  function mkMA(seed, kind) {
+    const W0 = 20, n = 46;
+    const P = {
+      down: [[0, 0.62], [0.12, 0.7], [0.2, 0.74], [0.27, 0.69], [0.31, 0.72], [0.38, 0.6], [0.43, 0.64], [0.5, 0.52], [0.55, 0.56], [0.62, 0.45], [0.67, 0.49], [0.75, 0.37], [0.8, 0.41], [0.88, 0.3], [0.93, 0.33], [1, 0.24]],
+      lag: [[0, 0.7], [0.3, 0.76], [0.38, 0.66], [0.45, 0.7], [0.55, 0.5], [0.6, 0.54], [0.68, 0.34], [0.72, 0.3], [0.76, 0.38], [0.8, 0.35], [0.86, 0.5], [0.9, 0.47], [1, 0.66]],
+      flat: [[0, 0.5], [0.3, 0.52], [0.36, 0.64], [0.44, 0.4], [0.53, 0.66], [0.62, 0.38], [0.71, 0.65], [0.8, 0.39], [0.9, 0.63], [1, 0.47]],
+    }[kind];
+    const all = pathData(seed, W0 + n, kp(P), kind === 'flat' ? 0.03 : 0.034);
+    for (let i = 1; i < all.length; i++) { all[i].o = all[i - 1].c; all[i].h = Math.max(all[i].h, all[i].o, all[i].c); all[i].l = Math.min(all[i].l, all[i].o, all[i].c); }
+    const ma = all.map((_, i) => sma(all, i, 20));
+    const d = all.slice(W0), m = ma.slice(W0);
+    // long entries: small dips while under a falling MA (the sweeps that kept breaking)
+    const longs = []; for (let i = 6; i < n - 2; i++) if (d[i].c < m[i] && m[i] < m[i - 3] && d[i].l < d[i - 1].l && d[i + 1].c > d[i].c && (!longs.length || i - longs[longs.length - 1] >= 4)) longs.push(i);
+    let pLow = 0, mLow = 0; for (let i = 1; i < n; i++) { if (d[i].l < d[pLow].l) pLow = i; if (m[i] < m[mLow]) mLow = i; }
+    return { d, m, n, kind, longs, pLow, mLow };
+  }
+  const MA_DOWN = mkMA(2501, 'down'), MA_LAG = mkMA(2502, 'lag'), MA_FLAT = mkMA(2503, 'flat');
+  // o: m, k (0..1 candles), mak (0..1 MA line), title, sym, longs (0..1 show long markers), fail (turn them into X), shade (tint under-MA days), cross (count crossings), lag (mark the turns)
+  function maScreen(ctx, t, o) {
+    const m = o.m || MA_DOWN, n = m.n, k = clamp(o.k ?? 1), shown = Math.max(1, Math.floor(n * k));
+    screen(ctx, t, { data: m.d, upto: shown / n + 1e-6, title: o.title || '', titleCol: o.titleCol || GOLD, sym: o.sym || 'NQ · DAILY' });
+    const X = (i) => 80 + i * (920 / n) + 920 / n / 2, Y = (v) => 340 + 760 * (1 - v);
+    const tag = (txt, x, y, col, al = 'center', sz = 30) => G.text(ctx, txt, x, y, { size: sz, align: al, baseline: 'middle', fam: 'Bungee', weight: 400, color: col, stroke: INK, strokeW: 6 });
+    ctx.save(); ctx.beginPath(); ctx.rect(60, 310, 960, 910); ctx.clip();
+    if (o.shade) { ctx.fillStyle = `rgba(255,77,94,${0.12 * clamp(o.shade)})`; for (let i = 0; i < shown; i++) if (m.d[i].c < m.m[i]) ctx.fillRect(X(i) - 920 / n / 2, 330, 920 / n + 1, 780); }
+    const mk = Math.max(1, Math.floor(shown * clamp(o.mak ?? 1)));
+    if (o.mak !== 0) { ctx.save(); ctx.strokeStyle = '#7FB2FF'; ctx.lineWidth = 8; ctx.lineJoin = 'round'; ctx.shadowColor = 'rgba(127,178,255,0.6)'; ctx.shadowBlur = 14; ctx.beginPath();
+      for (let i = 0; i < mk; i++) i ? ctx.lineTo(X(i), Y(m.m[i])) : ctx.moveTo(X(i), Y(m.m[i])); ctx.stroke(); ctx.restore();
+      tag('20-DAY AVG', o.lag ? 90 : Math.min(990, X(mk - 1) + 10), o.lag ? Y(m.m[0]) - 40 : Y(m.m[mk - 1]) + (o.cross ? 120 : -40), '#7FB2FF', o.lag ? 'left' : 'right', 28); }
+    if (o.longs) { const L = m.longs.filter((i) => i < shown), c = Math.ceil(L.length * clamp(o.longs));
+      L.slice(0, c).forEach((i, j) => { const x = X(i), y = Y(m.d[i].l) + 40;
+        if (o.fail) { ctx.strokeStyle = RED; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(x - 18, y - 18); ctx.lineTo(x + 18, y + 18); ctx.moveTo(x + 18, y - 18); ctx.lineTo(x - 18, y + 18); ctx.stroke(); }
+        else G.ellipse(ctx, x, y, 16, 16, { fill: GRN, lw: 4, seed: 2520 + j });
+        if (j === 0) tag(o.fail ? 'STOPPED' : 'LONG', x, y + 50, o.fail ? RED : GRN, 'center', 26); }); }
+    if (o.cross) { let c = 0, last = -9; for (let i = 1; i < shown; i++) { const a = m.d[i - 1].c - m.m[i - 1], b = m.d[i].c - m.m[i]; if (a * b < 0 && i - last >= 3) { c++; last = i; if (c > 6) break;
+      G.ellipse(ctx, X(i), Y(m.m[i]), 28, 28, { fill: 'rgba(0,0,0,0)', stroke: CREAM, lw: 5, seed: 2530 + i }); tag(String(c), X(i), Y(m.m[i]) - 54, CREAM, 'center', 34); } } }
+    if (o.lag) { const a = clamp(o.lag);
+      if (shown > m.pLow) { G.ellipse(ctx, X(m.pLow), Y(m.d[m.pLow].l) + 10, 34, 34, { fill: 'rgba(0,0,0,0)', stroke: GRN, lw: 6, seed: 2540 }); tag('PRICE TURNED', X(m.pLow), Y(m.d[m.pLow].l) + 76, GRN, 'center', 28); }
+      if (a > 0.5 && shown > m.mLow) { G.ellipse(ctx, X(m.mLow), Y(m.m[m.mLow]), 34, 34, { fill: 'rgba(0,0,0,0)', stroke: '#7FB2FF', lw: 6, seed: 2541 }); tag('AVG TURNED', Math.min(900, X(m.mLow)), Y(m.m[m.mLow]) + 70, '#7FB2FF', 'center', 28); } }
+    ctx.restore();
+  }
+  // a notebook page split in two columns. o: title, left [title, items], right [title, items], show (items shown per column, left first), tap (0..1 circle around the right column)
+  function twoCols(ctx, t, o = {}) {
+    black(ctx, '#2A2118');
+    ctx.save(); ctx.translate(520, 800); ctx.rotate(-0.015);
+    G.rrect(ctx, -440, -520, 880, 1040, 12, { fill: '#F4EEE2', lw: 7, seed: 2550 });
+    for (let q = 0; q < 16; q++) G.line(ctx, [[-400, -380 + q * 60], [400, -380 + q * 60]], { color: 'rgba(80,120,200,0.28)', lw: 2, seed: 2551 + q });
+    const PM = { baseline: 'middle', fam: 'Permanent Marker', weight: 400 };
+    G.text(ctx, o.title || 'THE LOSERS', 0, -450, { ...PM, size: 60, align: 'center', color: INK });
+    const dk = clamp(o.divide ?? 1); if (dk > 0) G.line(ctx, [[0, -380], [0, lerp(-380, 480, dk)]], { color: INK, lw: 6, seed: 2570 });
+    const [lt, li] = o.left || ['MINE', []], [rt, ri] = o.right || ['NOT MINE', []], sh = o.show ?? 99;
+    G.text(ctx, lt, -210, -340, { ...PM, size: 50, align: 'center', color: '#1E3A8A' }); G.text(ctx, rt, 210, -340, { ...PM, size: 50, align: 'center', color: '#B0283A' });
+    li.slice(0, Math.min(li.length, sh)).forEach((s2, i) => G.text(ctx, s2, -210, -220 + i * 110, { ...PM, size: 42, align: 'center', color: INK, maxW: 380 }));
+    ri.slice(0, Math.max(0, sh - li.length)).forEach((s2, i) => G.text(ctx, s2, 210, -220 + i * 110, { ...PM, size: 42, align: 'center', color: INK, maxW: 380 }));
+    if (o.tap) { const k = clamp(o.tap); ctx.strokeStyle = RED; ctx.lineWidth = 8; ctx.beginPath(); ctx.ellipse(210, o.tapY ?? 0, 190, 70, -0.05, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); ctx.stroke(); }
+    ctx.restore();
+  }
   const run = (SEQ, ep, o = {}) => {
     const S = globalThis.SCORE;
     const shots = S.SHOTS.filter((x) => !x.end);
@@ -1383,5 +1443,6 @@
     microsGrid, cardMath, callScreen,
     mkOR, OR_TREND, OR_TREND2, OR_FAKE, OR_WIDE, OR_DOWN, OR_CRASH, orScreen, orCard, rWeek,
     spreadLadder, SLIP, slipScreen, tvSet,
-    closedPanel, kettle };
+    closedPanel, kettle,
+    mkMA, MA_DOWN, MA_LAG, MA_FLAT, maScreen, twoCols };
 })();
