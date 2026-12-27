@@ -691,9 +691,36 @@
       "date": "2026-12-26T08:27+00:00"
     }
   ],
-  "carousel_next": 10,
+  "carousel_next": 11,
   "story_next": 31,
-  "queue": [],
-  "planned_day": "2026-12-26",
-  "reel_next": 1
+  "queue": [
+    {
+      "index": null,
+      "carousel": 10,
+      "image": "images/2026-12-27_0832_c_0.jpg",
+      "images": [
+        "images/2026-12-27_0832_c_0.jpg",
+        "images/2026-12-27_0832_c_1.jpg",
+        "images/2026-12-27_0832_c_2.jpg",
+        "images/2026-12-27_0832_c_3.jpg",
+        "images/2026-12-27_0832_c_4.jpg",
+        "images/2026-12-27_0832_c_5.jpg",
+        "images/2026-12-27_0832_c_9.jpg"
+      ],
+      "kind": "carousel",
+      "caption": "send one of these to someone today ♡\n.\n.\n#mentalhealth #feelings #mood #relatabletweets",
+      "text": "texts that are actually love",
+      "due_local": "2026-12-27T18:00:00+01:00"
+    },
+    {
+      "index": null,
+      "image": "videos/2026-12-27_0832.mp4",
+      "kind": "reel",
+      "caption": "send this to your person ♡\nfollow @selfcqree for more ◡̈\n.\n.\n#selfcare #mentalhealth #quotes #reminder",
+      "text": "do you ever just want to go back to being a kid with no responsibilities",
+      "due_local": "2026-12-27T21:00:00+01:00"
+    }
+  ],
+  "planned_day": "2026-12-27",
+  "reel_next": 2
 }
