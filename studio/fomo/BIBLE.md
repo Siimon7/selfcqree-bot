@@ -29,7 +29,7 @@ in `ep03/scene.js` (ricky, larry, brad, pete, card, zero): copy them unchanged. 
 
 ## Stories
 The gang note under each story says where the friends fit: write them INTO the lines (and stay under 250 words, so cut elsewhere).
-Take the next unused story from STORIES.md (Steve is used). When fewer than 2 are left, write 3 new ones there first, same recipe, new subject.
+Take the next unused story from STORIES.md (the ones marked USED are gone). When fewer than 2 are left, write 3 new ones there first, same recipe, new subject.
 Every new story needs a different everyday object and a different trading idea than the ones in EPISODES.md.
 
 ## Production (N = last row of EPISODES.md + 1; work in studio/fomo; WORK = a folder in the scratchpad)
@@ -40,7 +40,7 @@ Every new story needs a different everyday object and a different trading idea t
    Decode audio_base64 to RAW.wav. `audio_transcribe` with its synthesis_id and word_timestamps -> TRANSCRIPT.json.
    `pip install --break-system-packages soundfile scipy`, then `python3 tools/voice.py RAW.wav TRANSCRIPT.json epNN WORK/vo.wav` (needs >= 90 % words matched).
 3. Picture: `epNN/scene.js`. Copy the structure of `ep03/scene.js` (THE REFERENCE) and reuse its helpers, characters and camera habits; more props and sets are in
-   `ep02/scene_ep02.js` (yard, cars, tank, barrels, cows, fish) and in `pilot/kit_head.html` (PROPS, POSES, HAIR, HATS, makeKid).
+   `ep02/scene_ep02.js` (yard, cars, tank, barrels, cows, fish), `ep04/scene.js` (lawn that grows and gets mowed, rain, mower, pickup, dogs, SOLD board, price billboard, nine neighbors, Brad in a suit) and in `pilot/kit_head.html` (PROPS, POSES, HAIR, HATS, makeKid).
    - A new picture on every sentence: 45-55 shots, times always from `at(line, word)`, never typed seconds. Something moves in every shot.
    - The caption sits at 66 % of the height. Keep faces, signs and props ABOVE it: aim the camera's look point about 1 unit below the chin.
    - Freddy: green hoodie, yellow cap, bolt. Friends: see "The gang". Quoted lines are lip-synced with `say('talk'|'mad'|'dead', t)`.

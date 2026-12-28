@@ -1,6 +1,6 @@
 # FOMO Freddy: 5 new stories (drafts for Simon, 2026-12-22)
 
-## 1. Lawnmower (shorting: you sell something you borrowed, and the loss has no limit)
+## 1. Lawnmower (shorting: you sell something you borrowed, and the loss has no limit) — USED (ep. 4)
 *Gang: Leverage Larry borrows nine more mowers from nine more neighbors. The man in the suit on the mower is Breakeven Brad (he paid a hundred, he sells for a hundred). Paperhands Pete is lost in the tall grass.*
 You borrowed your neighbor's lawnmower and you fucking sold it.
 That's not stealing. That's called shorting. You sell it now, you buy it back cheaper, you keep the difference.
