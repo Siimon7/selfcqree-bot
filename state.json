@@ -703,28 +703,25 @@
       "buffer_id": "6b30cd403b7750b7ea6027be",
       "due": "2026-12-27T20:00:00Z",
       "date": "2026-12-27T08:33+00:00"
+    },
+    {
+      "index": 64,
+      "kind": "post",
+      "buffer_id": "6b322db81ba997d5163b49a0",
+      "due": "2026-12-28T17:00:00Z",
+      "date": "2026-12-28T09:36+00:00"
+    },
+    {
+      "index": null,
+      "kind": "reel",
+      "buffer_id": "6b322db91ba997d5163b49a4",
+      "due": "2026-12-28T20:00:00Z",
+      "date": "2026-12-28T09:36+00:00"
     }
   ],
   "carousel_next": 11,
   "story_next": 31,
-  "queue": [
-    {
-      "index": 64,
-      "image": "images/2026-12-28_0936.jpg",
-      "kind": "post",
-      "caption": "follow @selfcqree for more ♡\n.\n.\n#relatablequotes #mentalhealth #feelings #quotes",
-      "text": "when someone remembers your coffee order you have to marry them that's the rule",
-      "due_local": "2026-12-28T18:00:00+01:00"
-    },
-    {
-      "index": null,
-      "image": "videos/2026-12-28_0936.mp4",
-      "kind": "reel",
-      "caption": "send this to your person ♡\nfollow @selfcqree for more ◡̈\n.\n.\n#selfcare #funnytweets #relatable #genz",
-      "text": "the most relatable thing about me is that i'm tired",
-      "due_local": "2026-12-28T21:00:00+01:00"
-    }
-  ],
+  "queue": [],
   "planned_day": "2026-12-28",
   "reel_next": 3
 }
