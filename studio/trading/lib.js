@@ -1421,6 +1421,50 @@
     Studio.film({ post: { vignette: 0.45, grain: 0.06, paper: 0.25 }, fadeOut: 0.6,
       draw(ctx, t) { G.t = t; film(ctx, t); if (t < S.END) Subs.draw(ctx, t, S.SUBS, { style: 'pop', size: 60, y: CAPY, maxW: 860, highlight: GOLD }); } });
   };
+  // ---------------- ep26+: salary vs trading income on cardboard, a day as a timeline ----------------
+  // cardboard in the break room: a flat SALARY line and a jumpy TRADING line around zero (some months below).
+  // o.k1 / o.k2 = reveal 0..1 of each line, o.avg (0..1: dashed average of the trading line), o.title, o.hiNeg (red-shade months below zero)
+  function incomeLines(ctx, t, o = {}) {
+    warehouse(ctx, t); dim(ctx, 0.35);
+    ctx.save(); ctx.translate(520, 780); ctx.rotate(-0.012);
+    G.rrect(ctx, -460, -500, 920, 1000, 8, { fill: '#C49A68', lw: 7, seed: 3400, hatch: { color: 'rgba(90,55,20,0.14)', gap: 16, angle: 0.05 } });
+    G.rrect(ctx, -460, -500, 920, 70, 4, { fill: '#B48A58', lw: 5, seed: 3401 });
+    const PM = { baseline: 'middle', fam: 'Permanent Marker', weight: 400 };
+    G.text(ctx, o.title || 'PAYCHECK vs TRADING', 0, -380, { ...PM, size: 62, align: 'center', color: '#1B1B26', maxW: 840 });
+    const x0 = -380, x1 = 380, yS = -170, yZ = 230, n = 12;
+    const TR = [40, -60, 0, 120, -90, 10, 0, -40, 160, -120, 30, 60];
+    G.line(ctx, [[x0, yZ], [x1, yZ]], { color: 'rgba(27,27,38,0.45)', lw: 4, seed: 3402 });
+    G.text(ctx, '$0', x0 - 10, yZ, { ...PM, size: 34, align: 'right', color: '#3A3A48' });
+    const k1 = clamp(o.k1 ?? 1), k2 = clamp(o.k2 ?? 1);
+    if (k1 > 0) { G.line(ctx, [[x0, yS], [lerp(x0, x1, k1), yS]], { color: '#1E5A32', lw: 11, seed: 3403 });
+      G.text(ctx, 'SALARY', x0, yS - 56, { ...PM, size: 46, color: '#1E5A32' }); }
+    if (k2 > 0) { const m = Math.max(2, Math.ceil((n + 1) * k2)), pts = [];
+      for (let i = 0; i < Math.min(n, m); i++) pts.push([lerp(x0, x1, i / (n - 1)), yZ - TR[i] * 1.4]);
+      if (o.hiNeg) TR.forEach((v, i) => { if (v < 0 && i < pts.length) { ctx.fillStyle = 'rgba(176,40,58,0.22)'; ctx.fillRect(pts[i][0] - 26, yZ, 52, -v * 1.4); } });
+      G.line(ctx, pts, { color: '#B0283A', lw: 10, seed: 3404 });
+      G.text(ctx, 'TRADING', x1, yZ + 230, { ...PM, size: 46, align: 'right', color: '#B0283A' }); }
+    const ak = clamp(o.avg ?? 0); if (ak > 0) { const av = TR.reduce((a, b) => a + b, 0) / n, ya = yZ - av * 1.4;
+      ctx.setLineDash([22, 16]); G.line(ctx, [[x0, ya], [lerp(x0, x1, ak), ya]], { color: '#1E3A8A', lw: 7, seed: 3405 }); ctx.setLineDash([]);
+      if (ak >= 1) G.text(ctx, 'AVERAGE', x1, ya - 44, { ...PM, size: 38, align: 'right', color: '#1E3A8A' }); }
+    ctx.restore();
+  }
+  // a day as a timeline (5 a.m. to 11 p.m.): blocks = [[fromH, toH, text, color]], k = blocks revealed 0..1, o.title, o.hi (block index ringed)
+  function dayStrip(ctx, t, blocks, k = 1, o = {}) {
+    black(ctx, o.bg || '#0E1118');
+    const BG = { baseline: 'middle', fam: 'Bungee', weight: 400, align: 'center' };
+    G.text(ctx, o.title || 'MY DAY', 490, 330, { ...BG, size: 56, color: o.titleCol || CREAM, maxW: 880 });
+    const h0 = 5, h1 = 23, X = (h) => 90 + (h - h0) / (h1 - h0) * 800, y = 620, hh = 200;
+    G.rrect(ctx, 80, y - 10, 820, hh + 20, 16, { fill: '#161B27', lw: 5, stroke: '#2A3248', seed: 3420 });
+    for (let h = 6; h <= 22; h += 4) { G.line(ctx, [[X(h), y + hh + 14], [X(h), y + hh + 34]], { color: '#5A6278', lw: 4, seed: 3421 + h });
+      G.text(ctx, (h > 12 ? h - 12 : h) + (h >= 12 ? 'PM' : 'AM'), X(h), y + hh + 70, { ...BG, size: 26, color: '#9AA3B8' }); }
+    const m = Math.ceil(blocks.length * clamp(k) - 0.001);
+    blocks.slice(0, m).forEach(([a, b, txt, col], i) => { const xa = X(a), xb = X(b);
+      G.rrect(ctx, xa, y, Math.max(24, xb - xa), hh, 10, { fill: col, lw: 5, seed: 3440 + i });
+      const w = xb - xa; if (w > 120) G.text(ctx, txt, (xa + xb) / 2, y + hh / 2, { ...BG, size: 32, color: INK, maxW: w - 16 });
+      else G.text(ctx, txt, (xa + xb) / 2, y - 60 - (i % 2) * 0, { ...BG, size: 30, color: col, maxW: 260 });
+      if (i === o.hi) { ctx.strokeStyle = GOLD; ctx.lineWidth = 7; ctx.strokeRect(xa - 10, y - 12, Math.max(24, xb - xa) + 20, hh + 24); } });
+    if (o.foot && m >= blocks.length) G.text(ctx, o.foot, 490, 1060, { ...BG, size: 50, color: o.footCol || GOLD, stroke: INK, strokeW: 8, maxW: 900 });
+  }
   globalThis.NBM = { U, G, Ch, Shots, Studio, clamp, lerp, ease, W, H, SAFE, INK, RED, GRN, GOLD, CREAM, FLOOR, CAPY, UIY, CAST, MOOD, P,
     series, candles, line, sma, screen, kitchen, table, laptop, hall, warehouse, forklift, street, phone, lambo, book, notebook, newspaper,
     stamp, label, counter, card, quote, dim, black, C, shake, desk, endCard, run,
@@ -1444,5 +1488,5 @@
     mkOR, OR_TREND, OR_TREND2, OR_FAKE, OR_WIDE, OR_DOWN, OR_CRASH, orScreen, orCard, rWeek,
     spreadLadder, SLIP, slipScreen, tvSet,
     closedPanel, kettle,
-    mkMA, MA_DOWN, MA_LAG, MA_FLAT, maScreen, twoCols };
+    mkMA, MA_DOWN, MA_LAG, MA_FLAT, maScreen, twoCols, incomeLines, dayStrip };
 })();
