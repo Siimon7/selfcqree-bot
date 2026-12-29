@@ -717,37 +717,32 @@
       "buffer_id": "6b322db91ba997d5163b49a4",
       "due": "2026-12-28T20:00:00Z",
       "date": "2026-12-28T09:36+00:00"
+    },
+    {
+      "index": 65,
+      "kind": "post",
+      "buffer_id": "6b337b607cf40506c88f0371",
+      "due": "2026-12-29T17:00:00Z",
+      "date": "2026-12-29T09:20+00:00"
+    },
+    {
+      "index": null,
+      "kind": "reel",
+      "buffer_id": "6b337b607ea0379e222e9752",
+      "due": "2026-12-29T20:00:00Z",
+      "date": "2026-12-29T09:20+00:00"
+    },
+    {
+      "index": null,
+      "kind": "story",
+      "buffer_id": "6b337b6128d8733306fb340a",
+      "due": "2026-12-29T21:30:00Z",
+      "date": "2026-12-29T09:20+00:00"
     }
   ],
   "carousel_next": 11,
   "story_next": 32,
-  "queue": [
-    {
-      "index": 65,
-      "image": "images/2026-12-29_0919.jpg",
-      "kind": "post",
-      "caption": "follow @selfcqree for more ♡\n.\n.\n#selfcare #lifequotes #relatabletweets #mood",
-      "text": "hate when i'm telling a story and halfway through i realize it's not a good story but i'm already in it",
-      "due_local": "2026-12-29T18:00:00+01:00"
-    },
-    {
-      "index": null,
-      "image": "videos/2026-12-29_0919.mp4",
-      "kind": "reel",
-      "caption": "follow me @selfcqree for more ◡̈\n.\n.\n#genz #reminder #quotes #selfcare",
-      "text": "i don't want drama i want a cozy life with good people",
-      "due_local": "2026-12-29T21:00:00+01:00"
-    },
-    {
-      "index": null,
-      "story": 31,
-      "image": "images/2026-12-29_0919_story.jpg",
-      "kind": "story",
-      "caption": "what's your love language?",
-      "text": "what's your love language?",
-      "due_local": "2026-12-29T22:30:00+01:00"
-    }
-  ],
+  "queue": [],
   "planned_day": "2026-12-29",
   "reel_next": 4
 }
