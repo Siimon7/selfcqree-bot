@@ -6,7 +6,7 @@ Why: the first one (One Barrel) got 1,559 views and 31 s average watch time on I
 ## When
 - Until 2027-01-01: every SECOND day. From 2027-01-02: every day (season 1 of NOBODY BELIEVED ME is over by then).
 - Look at EPISODES.md first. If an episode is already dated today (or, before 2027-01-02, yesterday), stop: there is nothing to do.
-- Goes out at 16:00 UTC (17:00 in Slovenia) on Instagram and YouTube.
+- Goes out at 16:00 UTC (17:00 in Slovenia) on Instagram only (YouTube is off since 2026-12-30: Buffer free plan no longer publishes to YouTube; scripts/series.py skips it).
 
 ## Hard rules
 1. 45-59 s, 210-250 words, 235-265 words per minute. Read CONCEPT.md ("What makes the reference funny") before writing.
@@ -56,7 +56,7 @@ Every new story needs a different everyday object and a different trading idea t
    C = "<first line of the story, clean version without swearing>\n\nFOMO FREDDY – \"<Title>\"\n<send this to... line>\n\nFictional comedy. Not financial advice. Trading involves
    substantial risk of loss.\n.\n.\n#daytrading #stoploss #tradinghumor #animation #comedy" (5 hashtags at most, second one = the story's subject).
    Add the row to EPISODES.md, commit (epNN, tools, video, queue), push. Find the index of YOUR file in the pushed queue.json (do not assume it) and dispatch it:
-   `gh api -X POST repos/Siimon7/selfcqree-bot/actions/workflows/series.yml/dispatches -f ref=main -f 'inputs[index]=<index>'`; the log must show Instagram AND YouTube with the due time.
+   `gh api -X POST repos/Siimon7/selfcqree-bot/actions/workflows/series.yml/dispatches -f ref=main -f 'inputs[index]=<index>'`; the log must show Instagram with the due time (YouTube is off).
    If 16:00 UTC has passed, use a time 10 minutes from now. If the clip test in ../trading/BIBLE.md (step 6b) has passed, use tools/media.sh + "url" instead of committing the video.
 8. Views: read the `STANJE` lines in the log (were the last posts published?). Never post a half-finished video: if something fails and can't be fixed, stop and say what failed.
 9. Report to Simon in Slovenian, 3-4 sentences: title, what happens, length, when it goes out, problems.
