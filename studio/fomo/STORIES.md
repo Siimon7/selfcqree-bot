@@ -28,7 +28,7 @@ Boom.
 You wake up. Everything's gone. Steve's making you eggs. He says, same time tomorrow? You say, yeah. But stand a little further back.
 Fucking investor.
 
-## 3. The Dog (random luck, and "insider" trading)
+## 3. The Dog (random luck, and "insider" trading) — USED (ep. 5)
 *Gang: Leverage Larry buys the dog a second newspaper. Paperhands Pete sells the moment the dog sniffs. Breakeven Brad is the judge.*
 Your dog took a shit on the newspaper, it landed on a stock, and the stock went up forty fucking percent.
 So you, being an investor, feed him beans. Investor.
