@@ -1465,6 +1465,36 @@
       if (i === o.hi) { ctx.strokeStyle = GOLD; ctx.lineWidth = 7; ctx.strokeRect(xa - 10, y - 12, Math.max(24, xb - xa) + 20, hh + 24); } });
     if (o.foot && m >= blocks.length) G.text(ctx, o.foot, 490, 1060, { ...BG, size: 50, color: o.footCol || GOLD, stroke: INK, strokeW: 8, maxW: 900 });
   }
+
+  // ---------------- ep28+: tally marks per period, a plain doctor's letter ----------------
+  // notebook page with one row per period: [label, count]; rows[i] revealed by o.show (rows) and o.k (marks of the last row 0..1)
+  function tallyPage(ctx, t, rows, o = {}) {
+    black(ctx, o.bg || '#2A2118');
+    ctx.save(); ctx.translate(520, 800); ctx.rotate(-0.015);
+    G.rrect(ctx, -440, -520, 880, 1040, 12, { fill: '#F4EEE2', lw: 7, seed: 3500 });
+    for (let q = 0; q < 16; q++) G.line(ctx, [[-400, -380 + q * 60], [400, -380 + q * 60]], { color: 'rgba(80,120,200,0.28)', lw: 2, seed: 3501 + q });
+    const PM = { baseline: 'middle', fam: 'Permanent Marker', weight: 400 };
+    G.text(ctx, o.title || 'BROKEN RULES', 0, -450, { ...PM, size: 62, align: 'center', color: INK, maxW: 800 });
+    const show = o.show ?? rows.length, gap = o.gap || 290;
+    rows.slice(0, show).forEach(([lab, n, col], i) => { const y0 = -330 + i * gap;
+      G.text(ctx, lab, -390, y0, { ...PM, size: 40, color: '#1E3A8A', maxW: 560 });
+      const m = i === show - 1 ? Math.round(n * clamp(o.k ?? 1)) : n;
+      for (let j = 0; j < m; j++) { const g = Math.floor(j / 5), r = j % 5, gx = -380 + (g % 6) * 120, gy = y0 + 50 + Math.floor(g / 6) * 100;
+        if (r < 4) G.line(ctx, [[gx + r * 20, gy], [gx + r * 20 + 4, gy + 80]], { color: col || '#B0283A', lw: 6, seed: 3520 + i * 40 + j });
+        else G.line(ctx, [[gx - 12, gy + 66], [gx + 76, gy + 12]], { color: col || '#B0283A', lw: 6, seed: 3520 + i * 40 + j }); }
+      if (m >= n) G.text(ctx, String(n), 390, y0 + 90, { ...PM, size: 96, align: 'right', color: col || '#B0283A' }); });
+    ctx.restore();
+  }
+  // a plain clinic letter lying on a table/surface (x, y = centre). o.lines = short handwritten-ish lines, o.head
+  function docLetter(ctx, x, y, s = 1, o = {}) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(o.rot ?? 0.04); ctx.scale(s, s);
+    G.rrect(ctx, -220, -290, 440, 580, 6, { fill: '#F7F5EE', lw: 6, seed: 3560 });
+    G.rrect(ctx, -220, -290, 440, 80, 0, { fill: '#5E8FB8', lw: 0, seed: 3561 });
+    G.text(ctx, o.head || 'CITY HEART CLINIC', 0, -250, { size: 30, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: '#F7F5EE', maxW: 400 });
+    (o.lines || []).forEach((ln, i) => G.text(ctx, ln, -190, -150 + i * 66, { size: 34, baseline: 'middle', fam: 'Permanent Marker', weight: 400, color: '#1E3A8A', maxW: 380 }));
+    for (let k = (o.lines || []).length; k < 7; k++) G.line(ctx, [[-190, -150 + k * 66], [150 - (k % 3) * 60, -150 + k * 66]], { color: 'rgba(40,40,60,0.35)', lw: 4, seed: 3562 + k });
+    ctx.restore();
+  }
   globalThis.NBM = { U, G, Ch, Shots, Studio, clamp, lerp, ease, W, H, SAFE, INK, RED, GRN, GOLD, CREAM, FLOOR, CAPY, UIY, CAST, MOOD, P,
     series, candles, line, sma, screen, kitchen, table, laptop, hall, warehouse, forklift, street, phone, lambo, book, notebook, newspaper,
     stamp, label, counter, card, quote, dim, black, C, shake, desk, endCard, run,
@@ -1488,5 +1518,6 @@
     mkOR, OR_TREND, OR_TREND2, OR_FAKE, OR_WIDE, OR_DOWN, OR_CRASH, orScreen, orCard, rWeek,
     spreadLadder, SLIP, slipScreen, tvSet,
     closedPanel, kettle,
-    mkMA, MA_DOWN, MA_LAG, MA_FLAT, maScreen, twoCols, incomeLines, dayStrip };
+    mkMA, MA_DOWN, MA_LAG, MA_FLAT, maScreen, twoCols, incomeLines, dayStrip,
+    tallyPage, docLetter };
 })();
