@@ -32,6 +32,7 @@ jobs:
         env:
           BUFFER_TOKEN: ${{ secrets.BUFFER_TOKEN }}
           SERIES_IG: ${{ vars.SERIES_IG }}
+          SERIES_YOUTUBE: ${{ vars.SERIES_YOUTUBE }}
           SERIES_INDEX: ${{ github.event.inputs.index }}
         run: python scripts/series.py publish
 

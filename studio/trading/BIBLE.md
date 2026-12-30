@@ -1,7 +1,7 @@
 # NOBODY BELIEVED ME: series bible and daily production runbook
 
-A daily animated series (9:16) posted to Instagram @redinkepisodes and YouTube Shorts (Red Ink Episodes)
-by the bot in this repo. The owner (Simon) asked for: a realistic, constantly interesting story about a
+A daily animated series (9:16) posted to Instagram @redinkepisodes by the bot in this repo.
+**YouTube is OFF (Simon, 2026-12-30): Buffer's free plan no longer publishes to YouTube, so scripts/series.py skips it** (turn it back on only if Simon asks: repo variable SERIES_YOUTUBE=1). The owner (Simon) asked for: a realistic, constantly interesting story about a
 day trader nobody believed in, what he tried and learned (RSI, VWAP, ICT, indicators, risk, psychology,
 books, a mentor), new episode every day, every episode UNDER 3 MINUTES, everything correct and legal.
 
@@ -129,7 +129,7 @@ Work in a clone of this repo (`studio/trading`). N = next episode number = last 
    Ep 30 only: in CAPTION replace "<question> 👇\nFollow for Episode N+1." with "The end of season 1. Thank you for watching."
    Commit (episode folder, lib.js changes, video, queue, EPISODES.md row) and push, then post it right away:
    `gh api -X POST repos/Siimon7/selfcqree-bot/actions/workflows/series.yml/dispatches -f ref=main -f 'inputs[index]=<queue index>'`
-   and check the run log says "Instagram redinkepisodes: ..." and "YouTube ...". If YouTube fails, report why.
+   and check the run log says "Instagram redinkepisodes: ...". (No YouTube line any more: YouTube is off, see the top.)
 7. **Log** a row in EPISODES.md: number, title, date, 2-line summary, the hook for next episode.
    <send line> = one line that makes people share it (sends count a lot for reach to non-followers), specific to the episode,
    e.g. "Send this to the friend who trades without a stop." / "Send this to someone who thinks one good trade means skill."
@@ -153,7 +153,7 @@ Work in a clone of this repo (`studio/trading`). N = next episode number = last 
    THEN dispatch the clip's index: Buffer gets it right away and posts it at `due` (GitHub's own evening schedule ran 3-6 hours late).
    If it is already past `due`, use a time at least 4 hours after the episode. Check the log line "Instagram redinkepisodes: ... (clip) ob <due>".
    The evening scheduled run stays as a backup: it skips what is already posted.
-   **YouTube refused?** The run turns red, state.json gets `youtube_failed`, and the next run (or a new dispatch of the same index) retries it,
+   **YouTube refused?** (only if SERIES_YOUTUBE=1 again) The run turns red, state.json gets `youtube_failed`, and the next run (or a new dispatch of the same index) retries it,
    3 attempts in total, without posting Instagram again. `youtube_unknown` = no clear answer from Buffer: not retried (could double-post), tell Simon to check Buffer.
    **Were the last posts really published?** Every series.yml run prints `STANJE <channel> <title>: <status> <link>` for the last 5 entries. Anything
    older than an hour that is not `sent` goes into the summary for Simon.

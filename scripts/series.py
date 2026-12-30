@@ -1,6 +1,6 @@
 """
 Zgodbe (Red Ink Episodes): vsak dan objavi naslednjo epizodo iz series/queue.json
-na nov Instagram profil (Reel) in YouTube (Short) prek Bufferja.
+na nov Instagram profil (Reel) prek Bufferja (YouTube Short samo, če je SERIES_YOUTUBE=1).
 
   python scripts/series.py publish   -> objavi naslednjo epizodo
   python scripts/series.py status    -> izpiše, katera epizoda je na vrsti
@@ -19,6 +19,8 @@ HASHTAGS = "#animation #story #litrpg #fantasy #storytime #webnovel #shorts"
 
 
 MAX_YT = 3  # največ poskusov objave na YouTube za eno epizodo
+# YouTube je izklopljen (Simon, 2026-12-30: Buffer Free ne objavlja več na YouTube). Vklop: repo spremenljivka SERIES_YOUTUBE=1
+YOUTUBE_ON = (os.environ.get("SERIES_YOUTUBE") or "").strip() == "1"
 
 
 def load(path, default):
@@ -41,7 +43,7 @@ def pick_channels(chans):
         ig = next((c for c in igs if want in (c["name"] or "").lower()), None)
     else:
         ig = next((c for c in igs if "selfcqree" not in (c["name"] or "").lower()), None)
-    yt = next((c for c in chans if c["service"].lower() == "youtube"), None)
+    yt = next((c for c in chans if c["service"].lower() == "youtube"), None) if YOUTUBE_ON else None
     return ig, yt
 
 
@@ -91,7 +93,9 @@ def publish():
     ep = queue[i]
 
     ig, yt = pick_channels(_channels())
-    if not ig and not yt:
+    if only_yt := (ep.get("only") == "youtube" and not YOUTUBE_ON):
+        print(f"Preskočeno (samo YouTube, ki je izklopljen): {ep['title']}")
+    if not ig and not yt and not only_yt:
         fail("V Bufferju ni novega Instagram ali YouTube kanala za zgodbe.")
 
     base = make_base(ep)
@@ -149,7 +153,7 @@ def send_youtube(ep, yt, base, caption, done):
 def retry_youtube(s, queue, only_index=None):
     """Epizode, ki jih je YouTube zavrnil, poskusi znova (največ MAX_YT poskusov skupaj). Vrne True, če je kaj spet spodletelo."""
     todo = [h for h in s["history"] if 0 < h.get("youtube_failed", 0) < MAX_YT and only_index in (None, h["index"])]
-    if not todo:
+    if not todo or not YOUTUBE_ON:
         return False
     _, yt = pick_channels(_channels())
     bad = False
