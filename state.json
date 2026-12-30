@@ -738,28 +738,25 @@
       "buffer_id": "6b337b6128d8733306fb340a",
       "due": "2026-12-29T21:30:00Z",
       "date": "2026-12-29T09:20+00:00"
+    },
+    {
+      "index": 66,
+      "kind": "post",
+      "buffer_id": "6b34ca92131484acae6ba598",
+      "due": "2026-12-30T17:00:00Z",
+      "date": "2026-12-30T09:10+00:00"
+    },
+    {
+      "index": null,
+      "kind": "reel",
+      "buffer_id": "6b34ca93131484acae6ba59a",
+      "due": "2026-12-30T20:00:00Z",
+      "date": "2026-12-30T09:10+00:00"
     }
   ],
   "carousel_next": 11,
   "story_next": 32,
-  "queue": [
-    {
-      "index": 66,
-      "image": "images/2026-12-30_0910.jpg",
-      "kind": "post",
-      "caption": "follow me @selfcqree for more ◡̈\n.\n.\n#selfcare #quotes #mood #tweets",
-      "text": "i said \"you too\" when the waiter said enjoy your meal and now i have to move cities",
-      "due_local": "2026-12-30T18:00:00+01:00"
-    },
-    {
-      "index": null,
-      "image": "videos/2026-12-30_0910.mp4",
-      "kind": "reel",
-      "caption": "follow @selfcqree for more ♡\n.\n.\n#lifequotes #selfcare #overthinking #feelings",
-      "text": "when you laugh so hard in a place you're not supposed to laugh",
-      "due_local": "2026-12-30T21:00:00+01:00"
-    }
-  ],
+  "queue": [],
   "planned_day": "2026-12-30",
   "reel_next": 5
 }
