@@ -1,5 +1,5 @@
 {
-  "next": 66,
+  "next": 67,
   "pending": null,
   "history": [
     {
@@ -742,7 +742,24 @@
   ],
   "carousel_next": 11,
   "story_next": 32,
-  "queue": [],
-  "planned_day": "2026-12-29",
-  "reel_next": 4
+  "queue": [
+    {
+      "index": 66,
+      "image": "images/2026-12-30_0910.jpg",
+      "kind": "post",
+      "caption": "follow me @selfcqree for more ◡̈\n.\n.\n#selfcare #quotes #mood #tweets",
+      "text": "i said \"you too\" when the waiter said enjoy your meal and now i have to move cities",
+      "due_local": "2026-12-30T18:00:00+01:00"
+    },
+    {
+      "index": null,
+      "image": "videos/2026-12-30_0910.mp4",
+      "kind": "reel",
+      "caption": "follow @selfcqree for more ♡\n.\n.\n#lifequotes #selfcare #overthinking #feelings",
+      "text": "when you laugh so hard in a place you're not supposed to laugh",
+      "due_local": "2026-12-30T21:00:00+01:00"
+    }
+  ],
+  "planned_day": "2026-12-30",
+  "reel_next": 5
 }
