@@ -18,6 +18,7 @@
     rival: { outfit: 'suit', robe: '#2E3440', trim: '#C9A84A', shirt: '#F4EEE2', skin: '#E9C2A0', hair: '#B8B8C0', hairStyle: 'short' },
     rivalYoung: { outfit: 'suit', robe: '#2E3440', trim: '#C9A84A', shirt: '#F4EEE2', skin: '#E9C2A0', hair: '#4A3A2A', hairStyle: 'short' },
     manager: { outfit: 'shirt', shirt: '#5A6E8A', collar: '#F4EEE2', bottoms: 'pants', shorts: '#2B2F3A', skin: '#C98E6A', hair: '#5A4A3A', hairStyle: 'short', glasses: 'square', build: 'broad' },
+    newKid: { outfit: 'hoodie', shirt: '#5E6B3A', bottoms: 'pants', shorts: '#2B2F3A', skin: '#C98A62', hair: '#1C1715', hairStyle: 'short', shoes: '#22242C', build: 'slim' },
     okaforYoung: { outfit: 'suit', robe: '#5A4A3A', trim: '#E8DCC0', shirt: '#F4EEE2', skin: '#6E4A33', hair: '#1C1715', hairStyle: 'short' },
   };
   globalThis.CAST = CAST;
@@ -1495,6 +1496,25 @@
     for (let k = (o.lines || []).length; k < 7; k++) G.line(ctx, [[-190, -150 + k * 66], [150 - (k % 3) * 60, -150 + k * 66]], { color: 'rgba(40,40,60,0.35)', lw: 4, seed: 3562 + k });
     ctx.restore();
   }
+  // ---------------- ep29+: an old trading-floor badge (laminated card on a clip, 3-letter trader acronym) ----------------
+  // o.code (default 'OKA'), o.year, o.rot, o.glow (0..1 warm glow behind it)
+  function pitBadge(ctx, t, x, y, s = 1, o = {}) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(o.rot ?? -0.05); ctx.scale(s, s);
+    if (o.glow) { ctx.save(); ctx.globalCompositeOperation = 'screen'; const g = ctx.createRadialGradient(0, 0, 20, 0, 0, 420); g.addColorStop(0, `rgba(255,200,120,${0.45 * clamp(o.glow)})`); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(-500, -500, 1000, 1000); ctx.restore(); }
+    G.rrect(ctx, -40, -300, 80, 60, 10, { fill: '#9AA3B8', lw: 5, seed: 3610 });
+    G.rrect(ctx, -200, -250, 400, 500, 24, { fill: '#F2E9D6', lw: 7, seed: 3611 });
+    G.rrect(ctx, -200, -250, 400, 90, 0, { fill: '#B23A48', lw: 0, seed: 3612 });
+    G.text(ctx, 'TRADING FLOOR', 0, -205, { size: 30, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: '#F2E9D6', maxW: 360 });
+    G.rrect(ctx, -150, -130, 120, 140, 8, { fill: '#5A4A3A', lw: 5, seed: 3613 });
+    G.ellipse(ctx, -90, -80, 34, 38, { fill: '#6E4A33', lw: 4, seed: 3614 });
+    G.rrect(ctx, -128, -36, 76, 46, 18, { fill: '#2E3440', lw: 4, seed: 3615 });
+    G.text(ctx, o.code || 'OKA', 70, -60, { size: 92, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: INK });
+    G.text(ctx, 'MEMBER', 70, 0, { size: 24, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: '#7A6A6A' });
+    G.line(ctx, [[-160, 70], [160, 70]], { color: 'rgba(40,40,60,0.35)', lw: 4, seed: 3616 });
+    G.text(ctx, o.year || '1998', 0, 130, { size: 56, align: 'center', baseline: 'middle', fam: 'Bungee', weight: 400, color: '#2D4A6E' });
+    G.line(ctx, [[-120, 200], [-40, 196], [30, 204], [120, 198]], { color: 'rgba(30,58,138,0.7)', lw: 5, seed: 3617 });
+    ctx.restore();
+  }
   globalThis.NBM = { U, G, Ch, Shots, Studio, clamp, lerp, ease, W, H, SAFE, INK, RED, GRN, GOLD, CREAM, FLOOR, CAPY, UIY, CAST, MOOD, P,
     series, candles, line, sma, screen, kitchen, table, laptop, hall, warehouse, forklift, street, phone, lambo, book, notebook, newspaper,
     stamp, label, counter, card, quote, dim, black, C, shake, desk, endCard, run,
@@ -1519,5 +1539,5 @@
     spreadLadder, SLIP, slipScreen, tvSet,
     closedPanel, kettle,
     mkMA, MA_DOWN, MA_LAG, MA_FLAT, maScreen, twoCols, incomeLines, dayStrip,
-    tallyPage, docLetter };
+    tallyPage, docLetter, pitBadge };
 })();
