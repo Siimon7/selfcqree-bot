@@ -752,37 +752,32 @@
       "buffer_id": "6b34ca93131484acae6ba59a",
       "due": "2026-12-30T20:00:00Z",
       "date": "2026-12-30T09:10+00:00"
+    },
+    {
+      "index": 67,
+      "kind": "post",
+      "buffer_id": "6b361bd01ce30ac4b7614fd4",
+      "due": "2026-12-31T17:00:00Z",
+      "date": "2026-12-31T09:09+00:00"
+    },
+    {
+      "index": null,
+      "kind": "reel",
+      "buffer_id": "6b361bd26fcef7f14c7164a5",
+      "due": "2026-12-31T20:00:00Z",
+      "date": "2026-12-31T09:09+00:00"
+    },
+    {
+      "index": null,
+      "kind": "story",
+      "buffer_id": "6b361bd2066df54c82f9e0bb",
+      "due": "2026-12-31T21:30:00Z",
+      "date": "2026-12-31T09:09+00:00"
     }
   ],
   "carousel_next": 11,
   "story_next": 33,
-  "queue": [
-    {
-      "index": 67,
-      "image": "images/2026-12-31_0908.jpg",
-      "kind": "post",
-      "caption": "follow me @selfcqree for more ◡̈\n.\n.\n#relatablequotes #genz #quotes #tweets",
-      "text": "i don't want to be in my twenties or my thirties i want to be in my bed",
-      "due_local": "2026-12-31T18:00:00+01:00"
-    },
-    {
-      "index": null,
-      "image": "videos/2026-12-31_0908.mp4",
-      "kind": "reel",
-      "caption": "follow me @selfcqree for more ◡̈\n.\n.\n#mood #relatable #lifequotes #tweets",
-      "text": "every time i say \"this year is going to be my year\" the year says \"no\"",
-      "due_local": "2026-12-31T21:00:00+01:00"
-    },
-    {
-      "index": null,
-      "story": 32,
-      "image": "images/2026-12-31_0909_story.jpg",
-      "kind": "story",
-      "caption": "what's a hobby you want to start?",
-      "text": "what's a hobby you want to start?",
-      "due_local": "2026-12-31T22:30:00+01:00"
-    }
-  ],
+  "queue": [],
   "planned_day": "2026-12-31",
   "reel_next": 6
 }
