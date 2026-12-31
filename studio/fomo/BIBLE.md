@@ -4,8 +4,8 @@ So: make and post without asking. Same 3D "Roblox" look, same dry narrator, seco
 Why: the first one (One Barrel) got 1,559 views and 31 s average watch time on Instagram; the 3-minute episodes got 8-71 views.
 
 ## When
-- Until 2027-01-01: every SECOND day. From 2027-01-02: every day (season 1 of NOBODY BELIEVED ME is over by then).
-- Look at EPISODES.md first. If an episode is already dated today (or, before 2027-01-02, yesterday), stop: there is nothing to do.
+- EVERY day (Simon, 2026-12-31: "boljše da kar vsak dan").
+- Look at EPISODES.md first. If an episode is already dated today, stop: there is nothing to do.
 - Goes out at 16:00 UTC (17:00 in Slovenia) on Instagram only (YouTube is off since 2026-12-30: Buffer free plan no longer publishes to YouTube; scripts/series.py skips it).
 
 ## Hard rules
@@ -40,13 +40,14 @@ Every new story needs a different everyday object and a different trading idea t
    Decode audio_base64 to RAW.wav. `audio_transcribe` with its synthesis_id and word_timestamps -> TRANSCRIPT.json.
    `pip install --break-system-packages soundfile scipy`, then `python3 tools/voice.py RAW.wav TRANSCRIPT.json epNN WORK/vo.wav` (needs >= 90 % words matched).
 3. Picture: `epNN/scene.js`. Copy the structure of `ep03/scene.js` (THE REFERENCE) and reuse its helpers, characters and camera habits; more props and sets are in
-   `ep02/scene_ep02.js` (yard, cars, tank, barrels, cows, fish), `ep04/scene.js` (lawn that grows and gets mowed, rain, mower, pickup, dogs, SOLD board, price billboard, nine neighbors, Brad in a suit) and in `pilot/kit_head.html` (PROPS, POSES, HAIR, HATS, makeKid).
+   `ep02/scene_ep02.js` (yard, cars, tank, barrels, cows, fish), `ep04/scene.js` (lawn that grows and gets mowed, rain, mower, pickup, dogs, SOLD board, price billboard, nine neighbors, Brad in a suit), `ep06/scene.js` (garage, kitchen, time tunnel, dinosaurs, washing machine, an instanced crowd of 100+ light Freddies: `crowd.at(t, { mode, faces })`) and in `pilot/kit_head.html` (PROPS, POSES, HAIR, HATS, makeKid).
    - A new picture on every sentence: 45-55 shots, times always from `at(line, word)`, never typed seconds. Something moves in every shot.
    - The caption sits at 66 % of the height. Keep faces, signs and props ABOVE it: aim the camera's look point about 1 unit below the chin.
    - Freddy: green hoodie, yellow cap, bolt. Friends: see "The gang". Quoted lines are lip-synced with `say('talk'|'mad'|'dead', t)`.
    - Funny signs, labels and faces in the background; every serious face stays serious (deadpan is the joke).
 4. `python3 tools/build.py epNN WORK/vo.wav WORK/page`, `node tools/sheet.js WORK/page WORK/stills`, `python3 ../trading/tools/sheets.py WORK/stills WORK/sheets`.
    LOOK at every sheet at full size. Fix: caption over a face or a sign, someone cut in half, a prop inside a body, a face hidden by a glove or cap, text off the frame. Repeat until clean.
+   Two people side by side: camera at least 9 units away, or their arms and heads are cut off. A laptop in front of someone: scale .7, person .5 higher.
 5. Sound: `epNN/sound.py` like ep03 (the beat stops on punchlines, an effect on every hit): `python3 epNN/sound.py WORK/vo.wav WORK/mix.wav`.
 6. Render in the background (~35 min): `node pilot/render3d.js WORK/page <duration> WORK/v.mp4 --audio WORK/mix.wav`, then
    `ffmpeg -i WORK/v.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5 -ar 48000 -c:a aac -b:a 192k ../../series/trading/fomoNN.mp4`. Check: <= 60 s, 1080x1920, has audio, look at 6 frames.

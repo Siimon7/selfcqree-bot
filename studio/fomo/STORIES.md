@@ -42,7 +42,7 @@ But he's done with finance. He moves to a farm. A real one. You checked.
 So you're sitting there. No dog. No tips. No money. And the cat walks in. She looks at the newspaper. She looks you right in the eye. And she throws up on your whole portfolio.
 Fucking investor.
 
-## 4. The Time Machine (FOMO buys the top, because everyone is Freddy)
+## 4. The Time Machine (FOMO buys the top, because everyone is Freddy) — USED (ep. 6)
 *Gang: Revenge Ricky goes back in time to punch the chart. The little one on the stairs who asks who's gonna sell is Paperhands Pete, and he sells first.*
 You built a time machine, and you used it to buy at the exact fucking top.
 Relax. You've got a time machine. You go back one day to warn yourself. You say, don't buy it. You say, who the fuck are you? You say, I'm you. You say, you look like shit.
@@ -71,4 +71,56 @@ There's one man left with a job. He's the guy who rents out the Lambo. He's a fu
 So you go up to him. You say, sir, what's your secret? He looks left. He looks right. He leans in real close.
 Two thousand dollars.
 You get the page. There's the fucking dolphin.
+Fucking investor.
+
+## 6. The Eggs (diversification: a hundred baskets don't help if they all sit on the same truck) (written 2026-12-31)
+*Gang: Leverage Larry buys the truck on his card. Paperhands Pete jumps out of the moving truck into the hay. Breakeven Brad is the chicken inspector, still at zero.*
+Somebody told you not to put all your eggs in one basket, so you bought nine hundred fucking baskets.
+You've got one egg.
+So you, being an investor, buy more eggs. Investor.
+Now every egg has its own basket. Its own name. Its own little seatbelt. You can't get to the fridge. You can't get to the fucking door. You sleep standing up.
+Leverage Larry says, you need a truck. He buys a truck. On the card. It's a very long card.
+So all nine hundred baskets go on one truck. You're so safe. That's called diversification. Paperhands Pete's in the back. He says, guys, it's the same truck. You say, Pete, count the fucking baskets.
+There's a speed bump.
+Wait, fuck. Pete's already in the hay. The truck goes up. The eggs go up. For one second you're up nine hundred percent.
+Then it's an omelette. It's four lanes wide. The highway's closed. There's a helicopter. People are coming out of their cars with fucking toast.
+That's the problem. Different baskets. Same road.
+Breakeven Brad's from the egg department. He's got a clipboard. He says, how many survived? You say, one. He says, so you started with one. You say, yeah. He says, welcome to zero.
+You take the egg home. You put it on a pillow. It cracks. It's a chicken.
+She looks at you. She lays an egg. She lays another one.
+You say, I'm gonna need more baskets.
+Fucking investor.
+
+## 7. The Hole (averaging down: cheaper is not the same as better) (written 2026-12-31)
+*Gang: Revenge Ricky is the main trouble-maker ("dig faster"). Paperhands Pete climbs out on a birthday balloon. Leverage Larry rents an excavator.*
+You bought a hole in the ground, and the next day the same hole was half fucking price.
+So you, being an investor, buy the hole again. Investor.
+Now it's twice as deep. But on average, it's cheaper. That's called averaging down. You buy more of the thing that's going down, and you feel better about the first one.
+Next day, half price again. Revenge Ricky's got a shovel. He says, dig faster, we're almost even.
+Leverage Larry brings an excavator. It's rented. By the fucking minute.
+Your house is leaning. Your neighbor drops a coin in and makes a wish. You're down there. You yell, sell! He says, it's a hole, buddy.
+Now it's got a gift shop. It's got weather. Paperhands Pete looks up, sees a dot of light, ties himself to a birthday balloon and he's fucking gone.
+You keep digging. It gets warm. It gets really warm. You say, that's the bottom. It's not the bottom. There's a door.
+Wait, fuck. You come out on the other side of the planet. In a guy's kitchen. He's having soup.
+He looks at the hole. He looks at you. He says, how much? You say, it's a great average.
+He says, I had a floor.
+So now you owe him a floor. You climb all the way back. It takes three weeks. You're home. You're finished with holes. Ricky's standing in the garden.
+He's very proud. He says, I got us a second one. It was half price.
+Fucking investor.
+
+## 8. The Umbrella (options: right about the rain, wrong about the day) (written 2026-12-31)
+*Gang: Breakeven Brad sells you the ticket. Leverage Larry buys a thousand tickets. Paperhands Pete leaves in the wedding cake.*
+You paid a guy ten bucks for the right to buy an umbrella, but only if it rains by fucking Friday.
+That's an option. You don't own the umbrella. You own a piece of paper and a deadline. The guy's Breakeven Brad. He says, no refunds.
+Monday. Sun. So you, being an investor, wash your car. Investor.
+Everybody knows it rains when you wash your car. Tuesday. Sun. You plan a barbecue. You leave the windows open. You wear your fucking suede shoes.
+Leverage Larry's in. He buys a thousand papers. Now he needs it too. He rents a choir. They're singing at a cloud. The cloud leaves.
+Thursday. The paper's worth two bucks. It melts a little every day, even if nothing happens. Especially if nothing fucking happens.
+So you book an outdoor wedding. It always rains on a wedding. You don't have a bride. You marry a lamp. Paperhands Pete sees one bird, panics, and leaves inside the cake.
+Friday. Midnight. Not one fucking drop. Brad looks at his watch. He takes the paper. He eats it.
+Wait, fuck. Twelve-oh-one. It rains.
+It rains like it's angry. The barbecue floats by. The choir floats by. The lamp's having a great time.
+Brad's standing there with a thousand umbrellas. He says, forty bucks each. You say, I was right! He says, yeah. On Saturday.
+You're soaking wet. You dig in your pocket. You've got ten bucks left.
+You say, what have you got for snow?
 Fucking investor.
