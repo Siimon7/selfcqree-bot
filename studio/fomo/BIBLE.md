@@ -3,6 +3,10 @@ Simon (2026-12-25): "delaj dalje ta roblox style, v stilu animacije, pogovora...
 So: make and post without asking. Same 3D "Roblox" look, same dry narrator, second person ("you"), absurd, with casual swearing.
 Why: the first one (One Barrel) got 1,559 views and 31 s average watch time on Instagram; the 3-minute episodes got 8-71 views.
 
+## Direction (Simon, 2026-12-31)
+From January 2027 this is the ONLY series on the profile (NOBODY BELIEVED ME ends with Ep 30). The heart of it is the "Investor" and his funny investments: every episode = one
+ridiculous thing he invests in or one ridiculous fix, told dead serious.
+
 ## When
 - EVERY day (Simon, 2026-12-31: "boljše da kar vsak dan").
 - Look at EPISODES.md first. If an episode is already dated today, stop: there is nothing to do.

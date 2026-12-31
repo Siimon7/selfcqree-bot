@@ -68,10 +68,13 @@ Keep the facts from EPISODES.md consistent (Leo funded, 3 micros $60/stop, max-l
 27. What Really Happened in '98: Ray tells the part Okafor never told: why Okafor went big that afternoon (pride, trying to beat Ray). Okafor and Ray make peace; the real debt was a promise Okafor made Ray: "teach someone not to do what I did." Leo realizes he's the payment.
 28. Marco's Day 30: Marco finishes his 30 paper days: honest journal, about break-even, many broken rules early, almost none late. He decides himself to wait for risk capital before any challenge. Dave asks Leo for a notebook.
 29. Okafor's Last Lesson: Okafor retires (heart, doctor's orders). Last break-room talk; he gives Leo his old pit badge and one last question instead of an answer. Mom invites Okafor to dinner.
-30. FINALE "Somebody Believed Me": months later. Leo: shift lead, still trading 1-3 micros, a new challenge bought with risk capital, progress slow and real; the honest full ledger shown (not rich, still here). Mom, Marco, Dave, Okafor, each with one closing beat. In the break room a new kid with "four accounts in eleven days" asks Leo for help; Leo hands him a notebook and asks a question. Last line closes the series ("Nobody believed me. Then one person did. That was enough."). The end card says "END OF SEASON 1" (no open hook needed in Ep 30; it is the conclusion).
+30. FINALE "Somebody Believed Me": months later. Leo: shift lead, still trading 1-3 micros, a new challenge bought with risk capital, progress slow and real; the honest full ledger shown (not rich, still here). Mom, Marco, Dave, Okafor, each with one closing beat. In the break room a new kid with "four accounts in eleven days" asks Leo for help; Leo hands him a notebook and asks a question. Last line closes the series ("Nobody believed me. Then one person did. That was enough."). The end card says "THE END" (no open hook needed in Ep 30; it is the conclusion).
 
 ### After Ep 30
-Do NOT make Ep 31. The daily run must stop after Ep 30 is posted and tell Simon (in Slovenian) that season 1 is finished and a new series needs a decision.
+**Simon (2026-12-31): the series ENDS with Ep 30; only FOMO FREDDY ("Investor" and his funny investments, `../fomo/`) goes on.** Bring it to a calm, complete end: Ep 29 and Ep 30 as planned,
+no new threads, no teaser for a new season. Do NOT make Ep 31 and do not start season 2. After Ep 30 (and its clip) is scheduled, turn off the scheduled task
+"Nobody Believed Me – dnevna epizoda" and tell Simon (in Slovenian) that the series is finished.
+Ep 30 end card: "THE END" instead of "END OF SEASON 1"; caption line: "The end. Thank you for watching."
 
 ## Story style (what makes it addictive)
 - Cold open in the first 2 seconds: a number, a shock, a question (e.g. "-$2,000,000." / "Day six. I broke rule two."),
@@ -126,7 +129,7 @@ Work in a clone of this repo (`studio/trading`). N = next episode number = last 
    `{"file":"series/trading/epNN.mp4","title":"NOBODY BELIEVED ME Ep. N – <Title>","hook":..., "question":...,
    "caption":CAPTION,"description":CAPTION}` where CAPTION =
    "<hook>\n\nNOBODY BELIEVED ME – Episode N\n<question> 👇\nFollow for Episode N+1.\n<send line>\n\nWant to try a challenge yourself? My Topstep referral code SIIMKE gives 50% off your first purchase (current offer; terms can change, check at checkout). I may receive a reward if you use it.\n\nFictional story. Not financial advice. Trading involves substantial risk of loss.\n.\n.\n#daytrading #tradingpsychology #futures #storytime #animation"
-   Ep 30 only: in CAPTION replace "<question> 👇\nFollow for Episode N+1." with "The end of season 1. Thank you for watching."
+   Ep 30 only: in CAPTION replace "<question> 👇\nFollow for Episode N+1." with "The end. Thank you for watching."
    Commit (episode folder, lib.js changes, video, queue, EPISODES.md row) and push, then post it right away:
    `gh api -X POST repos/Siimon7/selfcqree-bot/actions/workflows/series.yml/dispatches -f ref=main -f 'inputs[index]=<queue index>'`
    and check the run log says "Instagram redinkepisodes: ...". (No YouTube line any more: YouTube is off, see the top.)
@@ -159,7 +162,7 @@ Work in a clone of this repo (`studio/trading`). N = next episode number = last 
    older than an hour that is not `sent` goes into the summary for Simon.
 8. Housekeeping: delete `series/trading/epNN.mp4` and `epNNclip.mp4` files older than 7 days (Buffer already has them).
 
-## Season 2 production (new look) — tools ready, story to be decided with Simon
+## Season 2 production (new look) — CANCELLED (Simon, 2026-12-31: the series ends with Ep 30); kept only as a toolkit
 Simon (2026-12-21): there will be a season 2, with better illustration and animation. The toolkit is built and tested
 (`s2/`), the season-2 story (premise, arc, new lead or not) is NOT decided yet: do not start season 2 until it is written here.
 Season 1 keeps using `lib.js` + `tools/build.sh` unchanged until Ep 30.
