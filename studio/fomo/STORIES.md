@@ -57,7 +57,7 @@ So you take a vote. You go all the way back. Before the machine. You break into 
 And you turn around, and there you are in your pajamas, holding a screwdriver. And you say, what was that? And you say, nothing. And you say, was it a time machine?
 Fucking investor.
 
-## 5. The Course (gurus sell the shovel)
+## 5. The Course (gurus sell the shovel) — USED (ep. 7)
 *Gang: the guy in the Lambo is Leverage Larry (it's on his card). Revenge Ricky buys the course twice to win back the first one. Breakeven Brad refunds himself.*
 You paid a guy in a Lambo two thousand dollars for the secret to trading, and it's one fucking page.
 It says, sell a course.
