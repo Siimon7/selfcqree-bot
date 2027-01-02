@@ -73,7 +73,7 @@ Two thousand dollars.
 You get the page. There's the fucking dolphin.
 Fucking investor.
 
-## 6. The Eggs (diversification: a hundred baskets don't help if they all sit on the same truck) (written 2026-12-31)
+## 6. The Eggs (diversification: a hundred baskets don't help if they all sit on the same truck) — USED (ep. 8)
 *Gang: Leverage Larry buys the truck on his card. Paperhands Pete jumps out of the moving truck into the hay. Breakeven Brad is the chicken inspector, still at zero.*
 Somebody told you not to put all your eggs in one basket, so you bought nine hundred fucking baskets.
 You've got one egg.
